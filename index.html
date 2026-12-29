@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<!-- © 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission. -->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070d18%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2726%27%20fill%3D%27none%27%20stroke%3D%27%2322d3ee%27%20stroke-width%3D%273%27/%3E%3Ctext%20x%3D%2732%27%20y%3D%2742%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20fill%3D%27%23facc15%27%20text-anchor%3D%27middle%27%3EX%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="1000.0">
+<title>Xgo AI Security Bot v1000.0 — Demo</title>
+<style>
+
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef2f5; --surface-3:#e2e8ee;
+    --border:#dfe5ea; --border-soft:#e8edf1;
+    --text:#111827; --muted:#5b6672; --muted-2:#7a8592;
+    --accent:#0e7a4d; --accent-soft:#e6f4ec; --accent-text:#0b6b43;
+    --navy:#0b1526; --navy-card:#16204a;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --focus:#2563eb;
+    --radius:12px; --radius-sm:8px;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.08);
+    --shadow-sm:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+  }
+  /* v14.0 — dark mode: same palette, dark surfaces, toggled from the header */
+  html[data-theme="dark"]{--bg:#0b1526;--surface:#16204a;--surface-2:#1b2a44;--surface-3:#24344d;--border:#33475a;--border-soft:#24344d;--text:#e6edf5;--muted:#aebccb;--muted-2:#8fa1b5;--accent-soft:#123524;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4);--shadow-sm:0 1px 2px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.35)}
+  html[data-theme="dark"] td{color:#dbe4ee}
+  html[data-theme="dark"] .card b{color:#4ade80}
+  html[data-theme="dark"] .score{color:#4ade80}
+  html[data-theme="dark"] .note{background:#1b2a44;border-color:#33475a;color:#dbe4ee}
+  html[data-theme="dark"] .plain-list{color:#dbe4ee}
+  html[data-theme="dark"] .ai-tip{background:#1b2a44}
+  html[data-theme="dark"] .detail-note-box{color:#dbe4ee}
+  html[data-theme="dark"] .contact-card input,html[data-theme="dark"] .contact-card textarea,html[data-theme="dark"] textarea{background:#0b1526;color:#e6edf5;border-color:#33475a}
+  html[data-theme="dark"] .btn.ghost{background:#1b2a44;color:#e6edf5}
+  html[data-theme="dark"] .link-card:hover,html[data-theme="dark"] .domain-card:hover{border-color:#4ade80}
+  html[data-theme="dark"] .bottom-nav{background:#16204a;border-color:#33475a}
+  html[data-theme="dark"] .bottom-nav button{background:#1b2a44;color:#7fe0a8}
+  html[data-theme="dark"] .log-lines li{border-color:#24344d}
+  html[data-theme="dark"] .tech-card p{color:#aebccb}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15.5px;-webkit-font-smoothing:antialiased}
+  header.site-header{background:var(--navy);border-bottom:3px solid var(--accent);padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+  #matrix-rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.14;z-index:0;display:none}
+  #matrix-rain.on{display:block}
+  main,footer{position:relative;z-index:1}
+  .live-badge{display:inline-flex;align-items:center;gap:7px;background:#0a2e1a;color:#4ade80;border:1px solid #1f6b43;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:1px}
+  .live-badge .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+  .live-badge.paused{background:#3a1414;color:#f87171;border-color:#7f2d2d}
+  .live-badge.paused .dot{background:#f87171;box-shadow:0 0 8px #f87171}
+  #live-clock{font-variant-numeric:tabular-nums;color:#7fe0a8;font-weight:600;letter-spacing:.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+  .threat{font-weight:700;letter-spacing:.5px;padding:6px 12px;border-radius:999px;border:1px solid #34c98a;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0a2e1a}
+  .threat.low{color:#4ade80}.threat.guarded{color:#bef264}.threat.elevated{color:#fcd34d;border-color:#a16207}.threat.high{color:#fdba74;border-color:#9a3412}.threat.critical{color:#f87171;border-color:#7f2d2d}
+  h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--text);line-height:1.25}
+  h1{font-weight:800} h2{font-weight:700} h3{font-weight:650}
+  .card,.panel,.log-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  .card b,.score{color:var(--accent)}
+  .bottom-nav{display:none}
+  @media (max-width:768px){
+    .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:4px;justify-content:space-around;box-shadow:0 -4px 16px rgba(16,24,40,.08)}
+    .bottom-nav button{background:var(--surface-2);border:1px solid var(--border);color:var(--accent-text);border-radius:var(--radius-sm);padding:10px 6px;font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.3px;min-height:44px;flex:1}
+    body{padding-bottom:64px}
+    .site-nav{display:none;order:3;width:100%;flex-direction:column;background:var(--navy);padding:8px 0}
+    .site-nav.open{display:flex}
+    .menu-toggle{display:inline-flex!important}
+  }
+  @media (min-width:1024px){main{max-width:1440px} .command-centre{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:16px;align-items:start} .command-centre .panel{margin-top:0!important} .cards{grid-template-columns:repeat(4,1fr)} .domain-grid{grid-template-columns:repeat(5,1fr)} .tech-grid{grid-template-columns:repeat(3,1fr)}}
+  .brand{font-size:18px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none}
+  .brand span{color:#4ade80}
+  .menu-toggle{display:none;align-items:center;justify-content:center;background:none;border:1px solid #33475a;border-radius:var(--radius-sm);color:#fff;min-width:44px;min-height:44px;font-size:20px}
+  .site-nav{display:flex;gap:2px;flex-wrap:wrap}
+  .site-nav a{color:#dbe4ee;text-decoration:none;font-size:13.5px;font-weight:600;letter-spacing:.02em;padding:9px 12px;border-radius:var(--radius-sm);transition:background .15s,color .15s}
+  .site-nav a:hover,.site-nav a:focus-visible{background:#1b2a44;color:#fff}
+  .site-nav a.active{background:var(--accent);color:#fff}
+  .demo-badge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;letter-spacing:.3px}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;background:#123f2a;color:#7fe0a8;border:1px solid #1f6b43;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
+  main{max-width:1120px;margin:0 auto;padding:0 20px 48px}
+  .page{display:none}
+  .page.active{display:block}
+  section.page-section{margin-bottom:40px;scroll-margin-top:96px}
+  section.page-section>h2{font-size:26px;margin:0 0 6px}
+  section.page-section>.section-lead{color:var(--muted);margin:0 0 20px;max-width:780px;font-size:15.5px;line-height:1.65}
+  .page-head{padding:32px 0 4px}
+  .page-head h1{font-size:34px;margin:0 0 8px}
+  .page-head p{color:var(--muted);max-width:780px;margin:0 0 24px;font-size:16px;line-height:1.65}
+  /* Hero — large image area + navy title card, original SVG art only */
+  .hero{position:relative;padding:0;margin-bottom:48px}
+  .hero-visual{position:relative;height:340px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#0b1526 0%,#12324a 60%,#0e3a2e 100%)}
+  .hero-visual svg.mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.6;pointer-events:none}
+  .hero-card{position:relative;z-index:2;background:var(--navy-card);color:#fff;border-radius:8px;padding:28px 32px;max-width:660px;margin:-88px 0 0 24px;box-shadow:var(--shadow)}
+  .hero-card h1{font-size:40px;margin:10px 0 12px;color:#fff;letter-spacing:-.02em;line-height:1.12}
+  .hero-card p{color:#c9d2e8;margin:0 0 20px;font-size:16.5px;line-height:1.65}
+  .hero-tag{display:inline-block;background:#1e2a5e;border:1px solid #3b4a8a;color:#a5b4fc;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:.8px}
+  .hero .btn-row{justify-content:flex-start}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);content-visibility:auto;contain-intrinsic-size:auto 120px}
+  .card b{font-size:30px;display:block;font-variant-numeric:tabular-nums;line-height:1.1;font-weight:750}
+  .card span{color:var(--muted);font-size:13.5px;line-height:1.45;display:block;margin-top:4px}
+  a.link-card{display:block;text-decoration:none;color:inherit}
+  .link-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);transition:border-color .15s,transform .15s}
+  .link-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .link-card h3{margin:0 0 8px;font-size:18px}
+  .link-card p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.6}
+  .link-card .go{color:var(--accent-text);font-weight:700;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);content-visibility:auto;contain-intrinsic-size:auto 260px}
+  .panel h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:9px}
+  .panel p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6}
+  .feed{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:14px}
+  .feed li{padding:10px 0;border-bottom:1px solid var(--border-soft);display:flex;gap:10px;align-items:flex-start}
+  .feed li:last-child{border-bottom:none}
+  .feed time{color:var(--muted-2);font-size:12px;flex-shrink:0;font-variant-numeric:tabular-nums;padding-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;flex-shrink:0}
+  .low{background:#dcfce7;color:#166534}.med{background:#fef3c7;color:#92400e}.high{background:#fee2e2;color:#991b1b}.blocked{background:#dcfce7;color:#166534}.monitored{background:#dbeafe;color:#1e40af}
+  .feed .src{color:var(--muted);font-size:12.5px}
+  button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .btn{background:var(--blue);color:#fff;border:1px solid transparent;border-radius:var(--radius-sm);padding:10px 16px;font-size:14px;font-weight:600;min-height:44px;transition:background .15s,border-color .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn:hover{background:var(--blue-dark)}
+  .btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{background:var(--surface-2);border-color:#b6c2cc}
+  .btn.danger{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border-soft)}
+  th{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  td{color:#1f2937}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .switch{position:relative;width:52px;height:30px;flex-shrink:0}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;background:#94a3b8;border-radius:999px;transition:background .2s;pointer-events:none}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{left:25px}
+  .switch input:focus-visible + .track{outline:3px solid var(--focus);outline-offset:2px}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-soft);font-size:14.5px}
+  .checklist li:last-child{border-bottom:none}
+  .checklist input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex-shrink:0}
+  .progress{height:8px;background:#e2e8ee;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:999px}
+  .ai-tip{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:14.5px;margin-bottom:12px;line-height:1.6}
+  .ai-tip b{color:var(--accent-text)}
+  .score-wrap{display:flex;align-items:center;gap:16px}
+  .score{font-size:48px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+  .score-bar{flex:1;height:10px;background:#e2e8ee;border-radius:999px;overflow:hidden}
+  .score-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+  .log-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:16px;box-shadow:var(--shadow-sm)}
+  .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .log-head h2{margin:0;font-size:18px}
+  .demo-log{list-style:none;padding:0;margin:10px 0 0;max-height:180px;overflow:auto;font-size:13.5px}
+  .demo-log li{padding:8px 0;border-bottom:1px solid var(--border-soft);display:flex;gap:9px}
+  .demo-log time{color:var(--muted-2);flex-shrink:0;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .detail[hidden]{display:none}
+  .detail dt{color:var(--muted)}
+  .detail dd{margin:0;word-break:break-word}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:var(--surface-2)}
+  .note{background:#eef2f5;border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:13.5px;color:#374151;margin-top:16px;line-height:1.6}
+  textarea{width:100%;background:#fff;color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  .mini-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
+  .mini-stat{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+  .mini-stat b{font-size:20px;display:block;word-break:break-all}
+  .mini-stat span{color:var(--muted);font-size:12.5px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .log-lines{list-style:none;padding:0;margin:10px 0 0;max-height:180px;overflow:auto;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .log-lines li{padding:7px 0;border-bottom:1px solid var(--border-soft);word-break:break-all}
+  .plain-list{margin:8px 0 0;padding-left:20px;font-size:14px;color:#374151}
+  .plain-list li{padding:3px 0}
+  .domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .domain-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:border-color .15s,transform .15s;text-decoration:none;color:inherit;display:block}
+  .domain-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .domain-card h3{margin:0 0 8px;font-size:16.5px}
+  .domain-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .domain-card .demo-tag{display:inline-block;margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.6px;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:999px;padding:3px 9px}
+  .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  details.tech-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:border-color .15s}
+  details.tech-card:hover{border-color:var(--accent)}
+  details.tech-card summary{cursor:pointer;font-weight:650;letter-spacing:.01em;color:var(--accent-text);font-size:15.5px;list-style:none}
+  details.tech-card summary::-webkit-details-marker{display:none}
+  details.tech-card summary::after{content:" +";color:var(--muted)}
+  details.tech-card[open ] summary::after{content:" −"}
+  details.tech-card p{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+  .detail-note-box{background:var(--accent-soft);border:1px solid #bbf7d0;border-left:4px solid var(--accent);border-radius:var(--radius-sm);padding:14px;font-size:13.5px;color:#374151;margin-top:14px;line-height:1.65}
+  .detail-note-box b{color:var(--accent-text)}
+  .news-list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+  .news-list li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+  .news-list time{color:var(--muted-2);font-size:12px;letter-spacing:.6px;font-weight:600}
+  .news-list h3{margin:6px 0;font-size:16px}
+  .news-list p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+  .contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;max-width:640px}
+  .contact-card label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+  .contact-card input,.contact-card textarea{width:100%;background:#fff;color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;font-size:14.5px;font-family:inherit}
+  .contact-card input:focus,.contact-card textarea:focus,textarea:focus{border-color:var(--focus);outline:3px solid rgba(37,99,235,.25)}
+  footer{color:var(--muted-2);font-size:12.5px;text-align:center;padding:20px;line-height:1.6}
+  @media (max-width:600px){main{padding:0 14px 40px}.hero-visual{height:260px}.hero-card{margin:-72px 8px 0;padding:22px 20px}.hero-card h1{font-size:28px}header.site-header{padding:10px 14px}.panel,.card,.log-panel{padding:16px}.page-head h1{font-size:26px}}
+  .menu-close{display:none}
+  #menu-scrim{display:none}
+  /* v10.2 FIX — mobile menu / scroll blocking (Joel, phone screenshot 13 Dec 19:17).
+     Root cause: the @media (max-width:768px) rules near the top of this stylesheet
+     (.site-nav{display:none}, .site-nav.open{display:flex}) appear BEFORE the base
+     rules .site-nav{display:flex} / .menu-toggle{display:none} later in the file.
+     Same specificity + later source order = base rules won on phones, so the nav was
+     ALWAYS visible (covering half the page, sticky) and the hamburger appeared dead.
+     These rules sit at the END of the stylesheet and use higher-specificity selectors,
+     so they always win on phones. The nav is now a dropdown (absolute, top:100%)
+     that is fully display:none when closed — it can no longer block scrolling. */
+  @media (max-width:768px){
+    header.site-header{padding:8px 12px;gap:8px 10px}
+    header.site-header #bot-status,header.site-header .demo-badge{display:none}
+    header.site-header #rain-toggle{display:none}
+    header.site-header .menu-toggle{display:inline-flex}
+    header.site-header .site-nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:25;flex-direction:column;background:var(--navy);padding:8px 12px 16px;margin:0;max-height:calc(100vh - 64px);overflow-y:auto;box-shadow:0 16px 32px rgba(0,0,0,.35);border-top:1px solid #33475a}
+    header.site-header .site-nav.open{display:flex}
+    header.site-header .site-nav a{padding:12px;font-size:15px;min-height:44px;display:flex;align-items:center}
+    header.site-header .menu-close{display:inline-flex;width:100%;justify-content:center;align-items:center;background:#1b2a44;color:#fff;border:1px solid #33475a;border-radius:8px;min-height:44px;font-size:14px;font-weight:700;margin-top:8px}
+    header.site-header .menu-close.rain{background:#0e7a4d;border-color:#0e7a4d}
+    body{padding-bottom:88px}
+    main{padding-bottom:48px}
+    #menu-scrim{display:block;position:fixed;inset:0;background:rgba(11,21,38,.45);z-index:15}
+    #menu-scrim[hidden]{display:none}
+  }
+  /* v11.0 polish — consistent spacing scale, refined cards, clearer headings, better mobile layout */
+  :root{ --space-xs:8px; --space-sm:14px; --space-md:20px; --space-lg:28px; --space-xl:44px; }
+  section.page-section{margin-bottom:var(--space-xl)}
+  .page-head{padding:36px 0 4px}
+  .page-head h1{font-size:36px;letter-spacing:-.02em}
+  section.page-section>h2{font-size:27px;letter-spacing:-.015em}
+  .panel{padding:22px}
+  .panel h2{font-size:18.5px;letter-spacing:-.01em}
+  .card{padding:22px}
+  .cards{gap:16px}
+  .grid{gap:18px}
+  .hero-card{padding:30px 34px}
+  .hero-card h1{font-size:42px}
+  .link-card,.domain-card{padding:24px}
+  .tech-grid{gap:16px}
+  details.tech-card{padding:18px 20px}
+  .news-list{gap:16px}
+  .news-list li{padding:18px 20px}
+  .log-panel{padding:22px}
+  @media (max-width:600px){
+    .page-head{padding:28px 0 4px}
+    .page-head h1{font-size:28px}
+    section.page-section>h2{font-size:23px}
+    .hero-card{padding:24px 22px}
+    .hero-card h1{font-size:30px}
+    .panel,.card,.log-panel{padding:18px}
+    /* v11.0: wide tables scroll inside their panel on phones instead of overflowing the page */
+    table{display:block;overflow-x:auto;white-space:nowrap}
+    .feed{max-height:300px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+  .filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* v15.0 — accessibility: skip link + screen-reader-only text */
+  .skip-link{position:absolute;left:-9999px;top:0;background:#0b1526;color:#fff;padding:10px 16px;z-index:100;border-radius:0 0 8px 0;font-weight:700}
+  .skip-link:focus{left:0;color:#fff}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* v12.2 — Home live demo panel (dark navy, matches the header, stands out on the light page) */
+  .home-live{background:var(--navy);border:1px solid #1b2a44;color:#fff}
+  .home-live h2{color:#fff}
+  .home-live p{color:#c9d2e8}
+  .home-live .mini-stat{background:#16204a;border-color:#33475a}
+  .home-live .mini-stat b{color:#4ade80}
+  .home-live .mini-stat span{color:#aebccb}
+  .home-live .feed li{border-color:#24344d}
+  .home-live .feed time{color:#8fa1b5}
+  .home-live .feed .src{color:#aebccb}
+  .home-live .drive-note{background:#1b2a44;border:1px solid #33475a;border-radius:var(--radius-sm);padding:12px 14px;color:#dbe4ee;font-size:13.5px;margin:14px 0 0;line-height:1.6}
+  .home-live .drive-note b{color:#fff}
+  .btn.big{padding:14px 22px;font-size:16px;min-height:52px}
+  /* v12.1 — Threat Hunting + Detection Engineering pages, dashboard charts, tighter mobile layout */
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  svg.chart{width:100%;height:auto;display:block}
+  .chart-legend{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:13.5px}
+  .chart-legend .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+  html,body{overflow-x:clip}
+  @media (max-width:768px){ .chart-grid{grid-template-columns:1fr} }
+  @media (max-width:600px){
+    /* v12.1: minmax(300px) grids overflowed on 320px phones (300px + page padding > viewport);
+       single column below 600px so nothing can overflow the page */
+    .grid,.tech-grid,.domain-grid{grid-template-columns:1fr}
+    body{padding-bottom:96px}
+    html{scroll-padding-bottom:110px}
+    .hero-card{margin-left:4px;margin-right:4px}
+  }
+
+  /* v21.0 — layout alignment: every card, grid, table, button and panel stays in line.
+     Audit findings: auto-fit grids left ragged last rows and unequal card heights;
+     link/domain/tech cards had different heights in a row; mini-stats had uneven
+     heights; feed rows used flex so time/pill columns drifted; origin-bar labels
+     (130px) and the IP detail dl (150px) overflowed narrow phones; header controls
+     wrapped with uneven heights. Fixes below keep one alignment system everywhere. */
+  .grid,.cards,.tech-grid,.domain-grid,.chart-grid,.mini-stats{align-items:stretch}
+  .grid>*{min-width:0}
+  .link-card,.domain-card{display:flex;flex-direction:column;height:100%}
+  .link-card p,.domain-card p{flex:1}
+  .link-card .go,.domain-card .go{margin-top:auto}
+  details.tech-card{display:flex;flex-direction:column;height:100%}
+  details.tech-card p{flex:1}
+  .card{display:flex;flex-direction:column;justify-content:center}
+  .card b,.card span{width:100%}
+  .mini-stat{display:flex;flex-direction:column;justify-content:center;min-height:76px}
+  .mini-stat b{font-variant-numeric:tabular-nums}
+  .mini-stat b.threat{font-size:13px;padding:5px 10px;align-self:flex-start;white-space:nowrap}
+  .panel{display:flex;flex-direction:column}
+  .panel>h2,.panel>p{width:100%}
+  .panel .btn-row{margin-top:auto}
+  .panel table{width:100%;table-layout:auto}
+  .panel table th,.panel table td{vertical-align:middle}
+  .panel table th:first-child,.panel table td:first-child{padding-left:2px}
+  .panel table th:last-child,.panel table td:last-child{padding-right:2px;text-align:right}
+  .panel table th:last-child{text-align:right}
+  .btn-row{align-items:center}
+  .btn-row .btn{flex:0 0 auto}
+  .score-wrap{align-items:center}
+  .score-wrap .score{flex-shrink:0}
+  .toggle-row{align-items:center}
+  .log-head{align-items:center}
+  .feed li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:start}
+  .feed li>time{padding-top:3px}
+  .feed li .pill{justify-self:end;text-align:center}
+  .demo-log li{display:grid;grid-template-columns:64px 1fr;gap:9px}
+  .chart-grid .panel{height:100%}
+  .command-centre{align-items:stretch}
+  .command-centre .panel{height:100%}
+  header.site-header .btn.ghost{min-height:44px;align-self:center}
+  header.site-header .live-badge,header.site-header .threat,header.site-header .demo-badge,header.site-header .status-pill{align-self:center}
+  #live-clock{align-self:center}
+  .hero-card .btn-row{align-items:stretch}
+  .news-list li{display:flex;flex-direction:column}
+  .news-list li h3{margin:6px 0}
+  .detail dl{grid-template-columns:140px 1fr}
+  .origin-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .origin-row .origin-name{width:130px;flex-shrink:0}
+  .origin-row .origin-bar-wrap{flex:1;height:12px;background:var(--surface-3);border-radius:999px;overflow:hidden}
+  .origin-row .origin-bar{display:block;height:100%;background:#0e7a4d;border-radius:999px}
+  .origin-row b{width:28px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+  .weekly-table td:last-child,.weekly-table th:last-child{text-align:right}
+  .weekly-total{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-top:10px;font-size:14px}
+  .weekly-total b{font-variant-numeric:tabular-nums}
+  @media (max-width:600px){
+    .feed li{grid-template-columns:56px 1fr auto;gap:8px}
+    .demo-log li{grid-template-columns:56px 1fr}
+    .detail dl{grid-template-columns:110px 1fr}
+    .origin-row .origin-name{width:88px;font-size:13px}
+    .mini-stat{min-height:70px}
+    .mini-stat b.threat{font-size:12px}
+    .hero-card .btn-row .btn{flex:1 1 auto}
+  }
+
+  /* v22-30 — alignment, performance, accessibility (kept in line):
+     - scope="col" on every table header (v27) so columns line up for assistive tech;
+     - news items get content-visibility so long lists render cheaply (v26);
+     - header buttons keep a 44px touch target on phones (v28). */
+  .news-list li{content-visibility:auto;contain-intrinsic-size:auto 120px}
+  /* v500 — dark-mode alignment: weekly/monthly tables and chart text stay readable
+     and lined up on the dark theme, same grid as light mode. */
+  html[data-theme="dark"] .weekly-table td,html[data-theme="dark"] .monthly-table td{color:#dbe4ee}
+  html[data-theme="dark"] .weekly-total,html[data-theme="dark"] .monthly-total{color:#dbe4ee}
+  html[data-theme="dark"] svg.chart text{fill:#aebccb}
+  html[data-theme="dark"] .home-live .mini-stat b.threat{color:#4ade80}
+  @media (max-width:600px){ header.site-header .btn.ghost{min-height:44px} }
+
+</style>
+
+<style id="xgo-spec-v1000">
+/* Xgo new specifications v1000.0 (28 Dec 2026): left scrolling icon rail,
+   phone-first, no horizontal overflow, dark terminal rail/banner. */
+html,body{overflow-x:hidden;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{padding-left:56px}
+img,video,canvas,svg,table,pre{max-width:100%}
+pre{overflow-x:auto}
+.bottom-nav{left:56px}
+.xgo-rail{position:fixed;left:0;top:0;bottom:0;width:56px;z-index:999;
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+  background:#0b1220;color:#dbeafe;border-right:1px solid #1e3a5f;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.xgo-rail-brand{font-size:9px;font-weight:800;letter-spacing:.08em;text-align:center;
+  color:#4ade80;padding:2px 0 6px;line-height:1.3;overflow-wrap:anywhere}
+.xgo-rail-btn{appearance:none;border:1px solid transparent;background:transparent;
+  color:#dbeafe;cursor:pointer;border-radius:10px;min-height:48px;width:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:5px 1px;font:inherit}
+.xgo-rail-btn .xgo-rail-icon{font-size:18px;line-height:1}
+.xgo-rail-btn .xgo-rail-label{font-size:8.5px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.xgo-rail-btn:hover{background:#16263f}
+.xgo-rail-btn.active,.xgo-rail-btn[aria-current="page"]{background:#123524;border-color:#22c55e;color:#fff}
+.xgo-rail-btn:focus-visible{outline:3px solid #4ade80;outline-offset:1px}
+.xgo-spec-banner{margin:12px auto;max-width:1080px;width:calc(100% - 24px);
+  background:#0b1220;color:#e6edf5;border:1px solid #1e3a5f;border-left:4px solid #22c55e;
+  border-radius:12px;padding:12px 14px;line-height:1.5;overflow-wrap:anywhere;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+.xgo-spec-banner strong{color:#4ade80}
+.xgo-spec-banner p{margin:4px 0}
+@media (max-width:480px){
+  body{padding-left:52px}
+  .bottom-nav{left:52px}
+  .xgo-rail{width:52px}
+  .xgo-spec-banner{width:calc(100% - 16px);margin:8px auto;font-size:13.5px;padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .xgo-rail-btn{transition:none}
+  html{scroll-behavior:auto}
+}
+@media print{.xgo-rail{display:none}body{padding-left:0}.bottom-nav{left:0}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to main content</a>
+<nav class="xgo-rail" id="xgo-rail" aria-label="Xgo icon rail">
+<div class="xgo-rail-brand">XGO<br>v1000.0</div>
+<button type="button" class="xgo-rail-btn" data-rail-page="home" aria-label="Open Home" title="Open Home"><span class="xgo-rail-icon" aria-hidden="true">⌂</span><span class="xgo-rail-label">Home</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-page="dashboard" aria-label="Open Live Dashboard" title="Open Live Dashboard"><span class="xgo-rail-icon" aria-hidden="true">▦</span><span class="xgo-rail-label">Dash</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-page="products" aria-label="Open Products" title="Open Products"><span class="xgo-rail-icon" aria-hidden="true">◈</span><span class="xgo-rail-label">Products</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-page="services" aria-label="Open Services" title="Open Services"><span class="xgo-rail-icon" aria-hidden="true">⚙</span><span class="xgo-rail-label">Services</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-page="hunting" aria-label="Open Threat Hunting" title="Open Threat Hunting"><span class="xgo-rail-icon" aria-hidden="true">◎</span><span class="xgo-rail-label">Hunting</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-page="detection" aria-label="Open Detection Engineering" title="Open Detection Engineering"><span class="xgo-rail-icon" aria-hidden="true">▤</span><span class="xgo-rail-label">Detect</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-page="contact" aria-label="Open Contact" title="Open Contact"><span class="xgo-rail-icon" aria-hidden="true">✉</span><span class="xgo-rail-label">Contact</span></button>
+<button type="button" class="xgo-rail-btn" data-rail-scroll="xgo-spec" aria-label="Show honest limits and privacy" title="Show honest limits and privacy"><span class="xgo-rail-icon" aria-hidden="true">i</span><span class="xgo-rail-label">Limits</span></button>
+</nav>
+
+<header class="site-header">
+  <a class="brand" data-page="home" href="#/home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>AI SECURITY BOT</span></a>
+  <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+  <nav class="site-nav" id="site-nav" aria-label="Main sections">
+    <a href="#/products" data-page="products">Products</a>
+    <a href="#/dashboard" data-page="dashboard">Live Dashboard</a>
+    <a href="#/services" data-page="services">Services</a>
+    <a href="#/technology" data-page="technology">Technology</a>
+    <a href="#/hunting" data-page="hunting">Threat Hunting</a>
+    <a href="#/detection" data-page="detection">Detection Engineering</a>
+    <a href="#/domains" data-page="domains">Domains</a>
+    <a href="#/news" data-page="news">News</a>
+    <a href="#/showroom" data-page="showroom">Showroom</a>
+    <a href="#/contact" data-page="contact">Contact</a>
+    <button class="menu-close" id="menu-close" type="button">✕ Close menu</button>
+    <button class="menu-close rain" id="rain-toggle-menu" type="button">Enable code rain</button>
+  </nav>
+  <span class="status-pill" id="bot-status"><span class="status-dot"></span> Bot active — defending (demo)</span>
+  <span class="live-badge" id="live-badge"><span class="dot"></span> LIVE</span>
+  <span id="live-clock" aria-label="Live clock">--:--:--</span>
+  <span class="threat low" id="threat-level" aria-label="Live threat level">THREAT: LOW</span>
+  <button class="btn ghost" id="rain-toggle" type="button" style="min-height:36px;padding:6px 10px;background:#1b2a44;color:#fff;border-color:#33475a">Enable code rain</button>
+  <button class="btn ghost" id="theme-toggle" type="button" aria-label="Switch between light and dark mode" style="min-height:36px;padding:6px 10px;background:#1b2a44;color:#fff;border-color:#33475a">Dark mode</button>
+  <span class="demo-badge">DEMO DATA ONLY — no live network</span>
+</header>
+<section class="xgo-spec-banner" id="xgo-spec" aria-label="Version, honest limits and privacy"><p><strong>Xgo AI Security Bot · v1000.0</strong> — new specifications: left scrolling icon rail, phone-first layout, everything in line.</p><p><strong>Honest limits:</strong> demo only, with simulated demo data. This page does no real network viewing, monitoring or blocking, no facial recognition and no people tracking, and it is not a real firewall, antivirus or security service.</p><p><strong>Local / offline privacy:</strong> it runs entirely in your browser, offline-first, with no network calls from this page; demo settings and history stay on your device and nothing is sent anywhere.</p></section>
+
+<div id="menu-scrim" hidden aria-hidden="true"></div>
+<canvas id="matrix-rain" aria-hidden="true"></canvas>
+<main id="top">
+  <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+  <div class="page active" id="page-home" data-page-name="home">
+<!-- HERO -->
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-visual">
+    <svg class="mesh" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#1f6b43" stroke-width="1" opacity="0.7">
+        <line x1="80" y1="60" x2="260" y2="180"/><line x1="260" y1="180" x2="480" y2="80"/><line x1="480" y1="80" x2="700" y2="200"/><line x1="700" y2="200" x2="940" y2="90"/><line x1="940" y1="90" x2="1120" y2="180"/>
+        <line x1="80" y1="60" x2="180" y2="320"/><line x1="260" y1="180" x2="180" y2="320"/><line x1="260" y1="180" x2="420" y2="340"/><line x1="480" y1="80" x2="420" y2="340"/><line x1="700" y2="200" x2="620" y2="350"/><line x1="700" y2="200" x2="940" y2="90"/><line x1="940" y1="90" x2="860" y2="330"/><line x1="1120" y1="180" x2="860" y2="330"/><line x1="420" y1="340" x2="620" y2="350"/><line x1="620" y2="350" x2="860" y2="330"/>
+        <line x1="180" y1="320" x2="420" y2="340"/><line x1="480" y1="80" x2="700" y2="200"/><line x1="80" y1="60" x2="480" y2="80"/>
+      </g>
+      <g fill="#3ddc97">
+        <circle cx="80" cy="60" r="5"/><circle cx="260" cy="180" r="6"/><circle cx="480" cy="80" r="5"/><circle cx="700" cy="200" r="6"/><circle cx="940" cy="90" r="5"/><circle cx="1120" cy="180" r="5"/>
+        <circle cx="180" cy="320" r="5"/><circle cx="420" cy="340" r="5"/><circle cx="620" cy="350" r="5"/><circle cx="860" cy="330" r="5"/>
+      </g>
+      <g fill="#00ff41" opacity="0.85">
+        <circle cx="260" cy="180" r="2.5"/><circle cx="700" cy="200" r="2.5"/><circle cx="480" cy="80" r="2.5"/>
+      </g>
+    </svg>
+    </div>
+    <div class="hero-card">
+      <span class="hero-tag">XGO AI SECURITY BOT · v1000.0 · DEMO</span>
+      <h1>Defensive technology for a safer future</h1>
+      <p class="hero-sub">A defensive security bot that watches for attacks and defends your own demo site. Simulated threats only — it blocks nothing real and scans nobody.</p>
+      <div class="btn-row">
+        <a class="btn" data-page="dashboard" href="#/dashboard">See the live demo</a>
+        <a class="btn ghost" data-page="technology" href="#/technology">How the technology works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel home-live" id="home-live" aria-label="Live demo — the bot running now">
+    <h2><span class="live-badge" id="home-live-badge"><span class="dot"></span> LIVE DEMO</span>&nbsp; The bot, running right now</h2>
+    <p>This is the live demo, running in your browser on invented demo data — the same live feed as the dashboard, updating every second. Nothing here is real: no live network, no real blocking.</p>
+    <div class="mini-stats">
+      <div class="mini-stat"><b id="home-clock">--:--:--</b><span>Live clock</span></div>
+      <div class="mini-stat"><b id="home-threat" class="threat low">THREAT: LOW</b><span>Live threat level</span></div>
+      <div class="mini-stat"><b id="home-stat-blocked">0</b><span>Attacks blocked (demo)</span></div>
+      <div class="mini-stat"><b id="home-stat-allowed">0</b><span>Safe requests allowed (demo)</span></div>
+      <div class="mini-stat"><b id="home-stat-ips">0</b><span>Demo IPs blocked</span></div>
+      <div class="mini-stat"><b id="home-score">82</b><span>Site safety score</span></div>
+    </div>
+    <ul class="feed" id="home-feed" aria-label="Live attack feed preview">
+      <li><span>Live demo loading… If this stays empty, download this file and open it in your browser — Google Drive preview does not run JavaScript, so the live demo cannot start there.</span></li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn big" data-page="dashboard" href="#/dashboard">Open the live dashboard</a>
+      <button class="btn ghost big" id="home-pause-feed" type="button" aria-pressed="false">Pause feed</button>
+    </div>
+    <p class="drive-note"><b>Opened this from Google Drive preview?</b> Download the file and open it in your browser — Drive preview does not run the live demo (it blocks JavaScript), so the clock, threat level and feed stay empty there. Downloaded and opened in a browser, the demo runs live every second.</p>
+    <noscript><p class="drive-note"><b>JavaScript is off or blocked:</b> the live demo needs JavaScript. Download this file and open it in a browser with JavaScript enabled — Google Drive preview does not run it.</p></noscript>
+  </section>
+
+  
+    <section class="page-section" aria-label="Technology and innovation with impact">
+      <h2>Technology and innovation with impact</h2>
+      <p class="section-lead">Defensive technology that helps people stay safe online — built as a training demo, so you can see how a security bot watches, blocks and reports attacks without touching a live system.</p>
+      <div class="grid">
+        <a class="link-card" data-page="dashboard" href="#/dashboard"><h3>Live Dashboard</h3><p>Watch the demo bot defend its site in real time — a live attack feed, safety score, blocked IPs and a live threat level, updating every second.</p><span class="go">Open the live dashboard &rarr;</span></a>
+        <a class="link-card" data-page="technology" href="#/technology"><h3>Technology</h3><p>How the demo bot works: AI, machine learning, cloud, cybersecurity, mobile, MESH networks and augmented reality — each explained in plain words.</p><span class="go">Explore the technology &rarr;</span></a>
+        <a class="link-card" data-page="domains" href="#/domains"><h3>Domains</h3><p>What the bot would monitor across land, maritime, air, joint &amp; multi-domain and interoperability — demo cards only, no live systems.</p><span class="go">View the domains &rarr;</span></a>
+        <a class="link-card" data-page="hunting" href="#/hunting"><h3>Threat Hunting</h3><p>Demo hunts only — start with a hypothesis about a demo attacker, then check it against invented demo data. New in v12.1.</p><span class="go">Run a demo hunt &rarr;</span></a>
+        <a class="link-card" data-page="detection" href="#/detection"><h3>Detection Engineering</h3><p>Demo detection rules in plain words — toggle them, watch the demo coverage change, and test them on the sample demo log. New in v12.1.</p><span class="go">See the demo rules &rarr;</span></a>
+      </div>
+    </section>
+    <section class="page-section" aria-label="What the bot does">
+      <h2>What the bot does</h2>
+      <p class="section-lead">Everything on this site is a demo. Pick a page above to see the live feed, the services, the technology list or the demo news.</p>
+      <div class="btn-row"><a class="btn" data-page="products" href="#/products">See all products</a><a class="btn ghost" data-page="contact" href="#/contact">Demo contact</a></div>
+    </section>
+  </div>
+  <div class="page" id="page-products" data-page-name="products">
+    <div class="page-head"><h1>Products</h1><p>One product, several ways to explore it — the live dashboard, the demo services, the technology behind it, plus demo threat hunting and detection engineering. Suggested price US$19. Demo data only.</p></div>
+    <div class="grid">
+      <a class="link-card" data-page="dashboard" href="#/dashboard"><h3>Live Dashboard</h3><p>The working demo: live attack feed, safety score, blocked IPs and the malicious IP directory, updating every second in your browser.</p><span class="go">Open the live dashboard &rarr;</span></a>
+      <a class="link-card" data-page="services" href="#/services"><h3>Services</h3><p>Firewall rules, the hardening checklist, AI suggestions, the incident log, local log analysis and demo exports.</p><span class="go">View the services &rarr;</span></a>
+      <a class="link-card" data-page="technology" href="#/technology"><h3>Technology</h3><p>AI, machine learning, cloud, cybersecurity, mobile, MESH networks and augmented reality — expandable cards in plain words.</p><span class="go">Explore the technology &rarr;</span></a>
+      <a class="link-card" data-page="hunting" href="#/hunting"><h3>Threat Hunting</h3><p>Demo hunts only — hypotheses about demo attackers, checked against invented demo data. New in v12.1.</p><span class="go">Run a demo hunt &rarr;</span></a>
+      <a class="link-card" data-page="detection" href="#/detection"><h3>Detection Engineering</h3><p>Demo detection rules in plain words, with a live demo coverage score and a sample-log test. New in v12.1.</p><span class="go">See the demo rules &rarr;</span></a>
+    </div>
+  </div>
+  <div class="page" id="page-dashboard" data-page-name="dashboard">
+    <div class="page-head"><h1>Live Dashboard</h1><p>The bot, running live in your browser on invented demo data.</p></div>
+<!-- PRODUCTS -->
+  <section class="page-section" id="products" aria-label="Products — live demo dashboard">
+    <h2>Live demo dashboard</h2>
+    <p class="section-lead">The Xgo AI Security Bot product, running live in your browser on invented demo data. The attack feed, stats, clock and threat level update every second.</p>
+
+    <div class="cards" aria-label="Security summary">
+      <div class="card"><b id="stat-blocked">0</b><span>Attacks blocked (demo)</span></div>
+      <div class="card"><b id="stat-allowed">0</b><span>Safe requests allowed (demo)</span></div>
+      <div class="card"><b id="stat-ips">0</b><span>Demo IPs blocked</span></div>
+      <div class="card"><b id="stat-rules">5</b><span>Firewall rules active</span></div>
+    </div>
+
+    <section class="panel" aria-label="Threat score" style="margin-bottom:14px">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0e7a4d" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg> Site safety score</h2>
+      <p>How safe your demo site looks right now, based on the checklist and blocked attacks below.</p>
+      <div class="score-wrap"><span class="score" id="score-num">82</span><div class="score-bar"><i id="score-bar" style="width:82%"></i></div><span id="score-label" class="pill low">Good</span></div>
+    </section>
+
+    <div class="grid command-centre" id="command-centre">
+      <section class="panel" aria-label="Live attack feed">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> Live attack feed</h2>
+        <p>Simulated attacks against your demo site, arriving every second (live). Nothing here is real.</p>
+        <div class="toggle-row">
+          <span><b>Auto-block</b> — bot blocks attacks automatically (demo only)</span>
+          <label class="switch"><input type="checkbox" id="autoblock" checked><span class="track"></span><span class="sr-only" style="position:absolute;left:-9999px">Auto-block</span></label>
+        </div>
+        <div class="btn-row" id="feed-filters" role="group" aria-label="Filter feed by severity" style="margin-bottom:10px">
+          <button class="btn ghost filter-btn active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="btn ghost filter-btn" type="button" data-filter="high" aria-pressed="false">High</button>
+          <button class="btn ghost filter-btn" type="button" data-filter="med" aria-pressed="false">Medium</button>
+          <button class="btn ghost filter-btn" type="button" data-filter="low" aria-pressed="false">Low</button>
+        </div>
+        <ul class="feed" id="attack-feed"></ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="pause-feed" type="button">Pause feed</button>
+          <button class="btn ghost" id="clear-feed" type="button">Clear feed</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Blocked IPs">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg> Blocked IPs</h2>
+        <p>Demo IPs the bot has blocked. Unblocking only affects this demo list.</p>
+        <table>
+          <thead><tr><th scope="col">Demo IP</th><th scope="col">Reason</th><th scope="col">Hits</th><th scope="col"></th></tr></thead>
+          <tbody id="blocked-ips"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:14px" aria-label="Attack origins — demo">
+      <h2>Attack origins (demo)</h2>
+      <p>Where the simulated attacks in this session came from — demo countries only, from the same TEST-NET demo IPs as the feed. Counts grow as the live feed ticks.</p>
+      <div id="origin-bars"></div>
+    </section>
+
+    <section class="panel" style="margin-top:14px" aria-label="Session — demo">
+      <h2>Session (demo)</h2>
+      <p>How long this demo session has been running, and how busy the simulated feed is. Resets when the page reloads.</p>
+      <div class="mini-stats">
+        <div class="mini-stat"><b id="session-time">00:00</b><span>Session time</span></div>
+        <div class="mini-stat"><b id="session-ticks">0</b><span>Feed ticks</span></div>
+        <div class="mini-stat"><b id="session-rate">0</b><span>Attacks per minute (demo)</span></div>
+      </div>
+      <svg id="session-spark" viewBox="0 0 300 60" width="100%" height="60" role="img" aria-label="Sparkline of simulated attacks blocked per tick"></svg>
+    </section>
+
+    <section class="panel" style="margin-top:14px" aria-label="Simulate an attack — demo">
+      <h2>Simulate an attack (demo)</h2>
+      <p>Inject a simulated attack of your choice into the live feed right now — same invented demo data, same TEST-NET demo IPs. Nothing here touches a real system.</p>
+      <div class="btn-row" id="simulator-buttons"></div>
+      <div class="btn-row"><button class="btn" id="simulate-burst" type="button">Simulate burst — 5 attacks at once</button></div>
+    </section>
+
+    <div class="chart-grid" style="margin-top:14px">
+      <section class="panel" aria-label="Decisions over time — demo chart">
+        <h2>Decisions over time</h2>
+        <p>Simulated bot decisions per demo hour — attacks blocked (green) vs safe requests allowed (blue). Demo data only, last 12 demo hours.</p>
+        <div id="chart-decisions"></div>
+        <p id="chart-decisions-summary" style="margin-top:8px;font-size:13.5px;color:#5b6672"></p>
+      </section>
+      <section class="panel" aria-label="Verdict mix — demo chart">
+        <h2>Verdict mix</h2>
+        <p>How the demo bot decided on simulated requests — blocked, monitored or allowed as safe. Demo data only.</p>
+        <div id="chart-verdicts"></div>
+        <p id="chart-verdicts-summary" style="margin-top:8px;font-size:13.5px;color:#5b6672"></p>
+      </section>
+    </div>
+
+
+    <section class="panel" id="weekly-summary" style="margin-top:14px" aria-label="Weekly summary — demo">
+      <h2>Weekly summary (demo)</h2>
+      <p>One week of simulated demo decisions — invented figures only, from the same demo dataset as the charts above. Nothing here is real, and no live system was monitored.</p>
+      <div class="mini-stats" id="weekly-mini-stats">
+        <div class="mini-stat"><b id="weekly-total-blocked">0</b><span>Attacks blocked this week (demo)</span></div>
+        <div class="mini-stat"><b id="weekly-total-allowed">0</b><span>Safe requests allowed (demo)</span></div>
+        <div class="mini-stat"><b id="weekly-busiest-day">—</b><span>Busiest demo day</span></div>
+        <div class="mini-stat"><b id="weekly-top-attack">—</b><span>Most common demo attack</span></div>
+      </div>
+      <div class="weekly-chart" id="weekly-chart" aria-label="Weekly summary chart"></div>
+      <table class="weekly-table">
+        <thead><tr><th scope="col">Day (demo)</th><th scope="col">Blocked</th><th scope="col">Allowed</th><th scope="col">Top attack (demo)</th></tr></thead>
+        <tbody id="weekly-body"></tbody>
+      </table>
+      <p class="weekly-total" id="weekly-total-line"></p>
+      <div class="btn-row"><button class="btn ghost" id="export-weekly-csv" type="button">Export weekly summary (.csv, demo)</button>
+      <button class="btn ghost" id="copy-weekly" type="button">Copy weekly summary</button></div>
+      <p id="weekly-export-note" style="margin-top:10px">No weekly export yet this session.</p>
+    </section>
+
+
+    <section class="panel" id="monthly-summary" style="margin-top:14px" aria-label="Monthly summary — demo">
+      <h2>Monthly summary (demo)</h2>
+      <p>Four invented demo weeks, built from the same demo dataset as the weekly summary. Nothing here is real, and no live system was monitored.</p>
+      <div class="mini-stats" id="monthly-mini-stats">
+        <div class="mini-stat"><b id="monthly-total-blocked">0</b><span>Attacks blocked this month (demo)</span></div>
+        <div class="mini-stat"><b id="monthly-total-allowed">0</b><span>Safe requests allowed (demo)</span></div>
+        <div class="mini-stat"><b id="monthly-best-week">—</b><span>Best demo week</span></div>
+        <div class="mini-stat"><b id="monthly-avg-day">0</b><span>Average blocked per demo day</span></div>
+      </div>
+      <div class="monthly-chart" id="monthly-chart" aria-label="Monthly summary chart"></div>
+      <table class="monthly-table">
+        <thead><tr><th scope="col">Week (demo)</th><th scope="col">Blocked</th><th scope="col">Allowed</th></tr></thead>
+        <tbody id="monthly-body"></tbody>
+      </table>
+      <p class="weekly-total" id="monthly-total-line"></p>
+    </section>
+
+    <section class="panel" id="malicious" style="margin-top:14px" aria-label="Malicious IP directory">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Malicious IP directory</h2>
+      <p>Invented demo examples only — every IP below is from a reserved test range (TEST-NET-1/2/3), never a real IP. No live lookups, no real blocking. Tap a row for detail.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input id="ip-search" type="search" placeholder="Search a demo IP, e.g. 203.0.113.45" aria-label="Search demo malicious IP" style="flex:1;min-width:220px;padding:11px 12px;border:1px solid #3a4a5c;border-radius:8px;background:#1c2631;color:#fff;font-size:15px;min-height:44px">
+        <button class="btn ghost" id="ip-search-clear" type="button">Clear</button>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Demo IP</th><th scope="col">Attack type</th><th scope="col">Threat score</th><th scope="col">Country (demo)</th><th scope="col">Times blocked</th><th scope="col">Status</th></tr></thead>
+        <tbody id="malicious-body"></tbody>
+      </table>
+      <div class="detail" id="ip-detail" hidden style="margin-top:14px">
+        <h2 id="ip-detail-title" style="margin:0 0 4px;font-size:20px"></h2>
+        <p id="ip-detail-sub" style="color:#5b6672;font-size:13px;margin:0 0 10px"></p>
+        <dl id="ip-detail-list" style="margin:0;display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px"></dl>
+        <p class="detail-note" style="margin-top:12px;color:#ffe08a;font-size:13px">Demo example only — do not block, report or act on this IP in real life.</p>
+        <button class="btn ghost" id="ip-detail-close" type="button" style="margin-top:8px">Close detail</button>
+      </div>
+      <p id="ip-no-result" hidden style="margin-top:10px">No demo IP matches that search. Try 203.0.113.45, 198.51.100.23 or 192.0.2.88.</p>
+    </section>
+  </section>
+
+  
+  </div>
+  <div class="page" id="page-services" data-page-name="services">
+    <div class="page-head"><h1>Services</h1><p>Demo services only — firewall rules, checklist, AI suggestions, incident log, local log analysis and demo exports.</p></div>
+<!-- SERVICES -->
+  <section class="page-section" id="services" aria-label="Services">
+    <h2>Services — what the bot does for your demo site</h2>
+    <p class="section-lead">Demo services only: firewall rules, a hardening checklist, simulated AI suggestions, an incident log, local log analysis and demo exports. Nothing here touches a live system.</p>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" id="rules" aria-label="Firewall rules">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Firewall rules</h2>
+        <p>Demo rules the bot enforces on your own demo site. Toggle a rule off to see the score change.</p>
+        <table>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Action</th><th scope="col">Status</th></tr></thead>
+          <tbody id="rules-body"></tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-label="Security checklist">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0e7a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Security checklist</h2>
+        <p>Good habits for your own site. Saved in this browser only.</p>
+        <div class="progress"><i id="check-progress" style="width:0%"></i></div>
+        <p id="check-count">0 of 10 done</p>
+        <ul class="checklist" id="checklist"></ul>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" aria-label="AI hardening suggestions">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg> AI hardening suggestions</h2>
+        <p>Demo AI tips — simulated suggestions, not a real AI service and not advice for a live site.</p>
+        <div class="ai-tip" id="ai-tip"></div>
+        <button class="btn ghost" id="next-tip" type="button">Next suggestion</button>
+      </section>
+
+      <section class="panel" aria-label="Incident log">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Incident log</h2>
+        <p>Timestamped record of demo incidents the bot handled.</p>
+        <ul class="feed" id="incident-log" style="max-height:220px"></ul>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" aria-label="Local log analysis">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Local log analysis</h2>
+        <p>Paste log lines or choose a log file from your device. Parsed entirely in this browser — nothing is uploaded, sent or stored anywhere. Large logs are parsed in chunks so the page stays smooth.</p>
+        <label for="log-input" style="display:block;font-size:13px;color:#aebccb;margin-bottom:6px">Paste log lines</label>
+        <textarea id="log-input" rows="6" placeholder="2026-12-13 10:02:11 ERROR Failed password for root from 203.0.113.45 port 22 ssh2"></textarea>
+        <div class="btn-row">
+          <button class="btn" id="analyze-log" type="button">Analyse pasted log</button>
+          <button class="btn ghost" id="log-file-btn" type="button">Choose a log file…</button>
+          <input type="file" id="log-file" accept=".log,.txt,text/plain" hidden>
+          <button class="btn ghost" id="log-sample" type="button">Load sample log</button>
+          <button class="btn ghost" id="log-clear" type="button">Clear results</button>
+        </div>
+        <div class="progress" id="log-progress-wrap" hidden style="margin-top:12px"><i id="log-progress" style="width:0%"></i></div>
+        <p id="log-status" style="margin-top:8px">No log analysed yet.</p>
+        <div id="log-summary" hidden>
+          <div class="mini-stats" id="log-mini-stats"></div>
+          <h3 style="margin:4px 0 6px;font-size:15px">Patterns found</h3>
+          <table>
+            <thead><tr><th scope="col">Pattern</th><th scope="col">Count</th></tr></thead>
+            <tbody id="log-patterns"></tbody>
+          </table>
+          <h3 style="margin:12px 0 6px;font-size:15px">Suspicious lines (first 10)</h3>
+          <ul class="log-lines" id="log-suspicious"></ul>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Exports and incident reports">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0e7a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg> Exports &amp; incident reports</h2>
+        <p>Download demo records for training. Every file is labelled DEMO and contains TEST-NET demo IPs only — never use these files on a live system.</p>
+        <div class="btn-row">
+          <button class="btn" id="export-rules" type="button">Export firewall rules (.txt)</button>
+          <button class="btn" id="export-report-txt" type="button">Incident report (.txt)</button>
+          <button class="btn ghost" id="export-report-csv" type="button">Incident report (.csv)</button>
+        </div>
+        <p id="export-note" style="margin-top:10px">No file exported yet this session.</p>
+        <h3 style="margin:12px 0 4px;font-size:15px">What is in an incident report?</h3>
+        <ul class="plain-list">
+          <li>Generated timestamp and a clear DEMO label</li>
+          <li>Demo IPs involved (TEST-NET ranges only)</li>
+          <li>Attack types seen and actions taken (blocked / monitored, demo only)</li>
+          <li>Session totals: attacks blocked, safe requests allowed, rules active</li>
+        </ul>
+      </section>
+    </div>
+    <section class="panel" style="margin-top:14px" aria-label="Demo settings">
+      <h2>Demo settings</h2>
+      <p>Control how the live demo runs. Saved in this browser only — nothing is sent anywhere.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <label style="font-size:14px">Feed tick speed
+          <select id="setting-tick" style="display:block;margin-top:6px;padding:10px;border:1px solid #dfe5ea;border-radius:8px;font-size:14px;min-height:44px">
+            <option value="1000">Every 1 second</option>
+            <option value="2000">Every 2 seconds</option>
+            <option value="5000">Every 5 seconds</option>
+          </select>
+        </label>
+        <label style="font-size:14px">Maximum feed rows
+          <select id="setting-feed-rows" style="display:block;margin-top:6px;padding:10px;border:1px solid #dfe5ea;border-radius:8px;font-size:14px;min-height:44px">
+            <option value="10">10 rows</option>
+            <option value="20" selected>20 rows</option>
+            <option value="50">50 rows</option>
+          </select>
+        </label>
+      </div>
+      <div class="btn-row"><button class="btn ghost" id="setting-reset" type="button">Reset demo session</button></div>
+      <p id="setting-note" style="margin-top:10px">Settings saved in this browser only.</p>
+    </section>
+  </section>
+
+  
+  </div>
+  <div class="page" id="page-technology" data-page-name="technology">
+    <div class="page-head"><h1>Technology</h1><p>Six demo technology areas behind the bot, plus MESH Networks. Tap a card to expand it — every capability is simulated in your browser on invented demo data.</p></div>
+<!-- TECHNOLOGY -->
+  <section class="page-section" id="technology" aria-label="Technology">
+    <h2>Technology — how the demo bot works</h2>
+    <p class="section-lead">Six demo technology areas behind the bot. Tap a card to expand it. Every capability below is simulated in your browser on invented demo data — none of it connects to a live system.</p>
+
+    <div class="tech-grid">
+      <details class="tech-card">
+        <summary>Artificial Intelligence</summary>
+        <p>Simulated decision-making: the demo bot weighs each simulated attack's type and severity and chooses to block or monitor it. The "AI hardening suggestions" are pre-written demo tips shown in rotation — not a real AI service, and not advice for a live site.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Machine Learning</summary>
+        <p>Simulated learning: the live threat level (LOW / GUARDED / ELEVATED / HIGH / CRITICAL) is worked out from the severity of the last 10 simulated attacks, so the demo bot's view of danger shifts as the feed changes. No model is trained, and no real traffic is analysed.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Cloud Computing</summary>
+        <p>Demo concept only: in a real deployment, logs and alerts would be collected in the cloud so a team could review them anywhere. This demo runs entirely in your browser — nothing is uploaded, sent or stored anywhere, and there are no network calls at all.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Cybersecurity</summary>
+        <p>The demo bot's core job: simulated firewall rules (block SQL injection patterns, block XSS patterns, rate-limit logins, block known demo bad IPs, log blocked requests), a blocked-IP list and a safety score that moves as rules and checklist items change. Defensive only — it attacks, scans or probes nobody.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Mobile Computing</summary>
+        <p>The same demo bot as a phone app layout: a single column with a fixed bottom nav (Feed / IPs / Rules / Log) that jumps to each section, 44px touch targets and a layout that works offline. On desktop (1024px+) it switches to a wide multi-column command-centre view.</p>
+      </details>
+      <details class="tech-card">
+        <summary>MESH Networks</summary>
+        <p>Demo concept only: in a real deployment, the bot could share demo alerts across a mesh of connected devices so each node warns the others. This demo runs entirely in your browser with no network calls — no devices are connected, and nothing is sent anywhere.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Augmented Reality</summary>
+        <p>Demo concept only: a future training view could overlay demo threat data on a scene to help learners practise spotting attacks. This version has no AR view — the idea is shown here so the technology list is complete, and nothing in this demo records or analyses the real world.</p>
+      </details>
+    </div>
+
+    <section class="panel" style="margin-top:14px" aria-label="Computer Vision">
+      <h2>Computer Vision — pattern &amp; anomaly detection on demo network data only</h2>
+      <p>In this demo, "computer vision" means looking at patterns in invented network data — for example, spotting a sudden burst of failed logins from one demo IP, or a spike of requests that does not match the usual demo rhythm — and flagging it as an anomaly in the feed.</p>
+      <div class="detail-note-box"><b>Important — what it does NOT do:</b> it does <b>not</b> identify people, it does <b>not</b> use facial recognition, it does <b>not</b> track people in photos or video, and it performs no surveillance of people. There are no cameras, photos or videos in this demo at all — only invented log lines and TEST-NET demo IP addresses.</div>
+    </section>
+
+    <section class="panel" style="margin-top:14px" aria-label="Natural Language Processing">
+      <h2>Natural Language Processing — demo log-text analysis only</h2>
+      <p>The local log analysis in the Services section is the demo's language processing: it reads the words in log lines you paste or open and matches them against a small set of known patterns — failed logins, SQL injection fragments, script tags, directory traversal, port-scan mentions, malware words and error keywords — then counts the matches and shows the first 10 suspicious lines.</p>
+      <div class="detail-note-box"><b>Scope:</b> pattern-matching on log text you provide, in your browser only. It is not a real language model, it cannot understand intent, and a clean result does not mean a system is safe.</div>
+    </section>
+
+    <h3 style="margin:26px 0 12px;font-size:19px">Platform areas — new in v12.1</h3>
+    <div class="grid">
+      <a class="link-card" data-page="hunting" href="#/hunting"><h3>Threat Hunting</h3><p>Demo hunts only — start with a hypothesis about a demo attacker, then check it against invented demo data (TEST-NET IPs only).</p><span class="go">Run a demo hunt &rarr;</span></a>
+      <a class="link-card" data-page="detection" href="#/detection"><h3>Detection Engineering</h3><p>Demo detection rules in plain words — toggle them, watch the demo coverage change, and test them against the sample demo log.</p><span class="go">See the demo rules &rarr;</span></a>
+    </div>
+  </section>
+
+  
+  <div class="page" id="page-hunting" data-page-name="hunting">
+    <div class="page-head"><h1>Threat Hunting</h1><p>Demo hunts only — invented hypotheses run against invented demo data (TEST-NET IPs only). No live systems, no real traffic, nothing leaves your browser.</p></div>
+    <section class="page-section" aria-label="Threat hunting — demo">
+      <h2>Demo hunt hypotheses</h2>
+      <p class="section-lead">A threat hunt starts with a hypothesis — an idea about how a demo attacker might behave — then looks for it in the demo data. Run a hunt below to see what the demo data says. Every result is invented demo data.</p>
+      <section class="panel" aria-label="Demo hunts">
+        <h2>Open hunts</h2>
+        <p>Three demo hunts, each with a fixed invented result. Running a hunt takes about a second and only reads the demo data on this page.</p>
+        <table>
+          <thead><tr><th scope="col">Hunt</th><th scope="col">Hypothesis (demo)</th><th scope="col">Demo data</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+          <tbody id="hunts-body"></tbody>
+        </table>
+      </section>
+      <section class="panel" style="margin-top:14px" aria-label="Hunt findings">
+        <h2>Hunt findings</h2>
+        <p>Findings from hunts you run in this session. Findings are demo only and are not saved anywhere.</p>
+        <ul class="plain-list" id="hunt-findings"><li>No hunts run yet this session — run a demo hunt above.</li></ul>
+      </section>
+      <div class="note"><b>Demo only.</b> Threat hunting here is a training exercise on invented data. A real hunt needs real logs, real access and a trained analyst — this demo proves nothing about a live system.</div>
+    </section>
+  </div>
+  <div class="page" id="page-detection" data-page-name="detection">
+    <div class="page-head"><h1>Detection Engineering</h1><p>Demo detection rules only — plain-word logic, invented hit counts and TEST-NET demo IPs. Nothing here detects real attacks or monitors a live system.</p></div>
+    <section class="page-section" aria-label="Detection engineering — demo">
+      <h2>Demo detection rules</h2>
+      <p class="section-lead">Detection engineering is writing the rules that spot bad behaviour. Toggle a demo rule below and watch the demo coverage change, or test the rules against the sample demo log.</p>
+      <section class="panel" aria-label="Detection coverage">
+        <h2>Demo detection coverage</h2>
+        <p>Share of demo detection rules currently enabled, out of 7. Demo only — coverage of invented rules says nothing about a live system.</p>
+        <div class="score-wrap"><span class="score" id="detection-score">100</span><div class="score-bar"><i id="detection-bar" style="width:100%"></i></div><span id="detection-label" class="pill low">Full coverage</span></div>
+        <p id="detection-count" style="margin-top:8px">7 of 7 demo rules enabled</p>
+      </section>
+      <section class="panel" style="margin-top:14px" aria-label="Detection rules">
+        <h2>Detection rules</h2>
+        <p>Each rule is plain-word logic matched against demo log lines in your browser only.</p>
+        <table>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Logic (plain words)</th><th scope="col">Severity</th><th scope="col">Demo hits</th><th scope="col">Status</th></tr></thead>
+          <tbody id="detections-body"></tbody>
+        </table>
+      </section>
+      <section class="panel" style="margin-top:14px" aria-label="Test detections">
+        <h2>Test detections on the sample log</h2>
+        <p>Runs the enabled demo rules against the same 10-line sample demo log used in Services &rarr; Local log analysis. Nothing is uploaded.</p>
+        <div class="btn-row"><button class="btn" id="test-detections" type="button">Test enabled rules on sample log</button></div>
+        <p id="detection-test-result" style="margin-top:10px">No test run yet this session.</p>
+      </section>
+    </section>
+  </div>
+  <div class="page" id="page-domains" data-page-name="domains">
+    <div class="page-head"><h1>Domains</h1><p>What the bot would monitor in each domain, if it were a real system. It is not — every domain below is a demo description of simulated monitoring of invented data.</p></div>
+    <div class="tech-grid">
+      <details class="tech-card"><summary>Land</summary><p>Demo monitoring of ground-based demo networks: simulated login attempts, fake device probes and invented sensor-log anomalies on demo data only. All IPs are from TEST-NET demo ranges.</p><div class="btn-row"><a class="btn" data-page="dashboard" href="#/dashboard">See the live dashboard</a></div></details>
+      <details class="tech-card"><summary>Maritime</summary><p>Demo monitoring of ship-side demo networks: simulated port-scan patterns and invented vessel-log entries, all from TEST-NET demo ranges. Nothing here connects to a real vessel or network.</p><div class="btn-row"><a class="btn" data-page="dashboard" href="#/dashboard">See the live dashboard</a></div></details>
+      <details class="tech-card"><summary>Air</summary><p>Demo monitoring of air-side demo networks: simulated brute-force logins and invented flight-system log patterns, demo data only. No live systems are involved.</p><div class="btn-row"><a class="btn" data-page="dashboard" href="#/dashboard">See the live dashboard</a></div></details>
+      <details class="tech-card"><summary>Joint &amp; multi-domain</summary><p>Demo view of all domains together: the live threat level and safety score combine simulated signals from land, maritime and air demo feeds into one dashboard.</p><div class="btn-row"><a class="btn" data-page="dashboard" href="#/dashboard">See the live dashboard</a></div></details>
+      <details class="tech-card"><summary>Interoperability</summary><p>Demo exports in plain text and CSV so the invented demo records can be shared between training tools — labelled DEMO, TEST-NET IPs only, never used on a live system.</p><div class="btn-row"><a class="btn" data-page="services" href="#/services">Go to exports</a></div></details>
+    </div>
+  </div>
+  <div class="page" id="page-news" data-page-name="news">
+    <div class="page-head"><h1>News</h1><p>Release notes for the demo bot — notes about this training tool, not real-world security news.</p></div>
+<!-- NEWS -->
+  <section class="page-section" id="news" aria-label="News">
+    <h2>News — demo updates</h2>
+    <p class="section-lead">Release notes for the demo bot. These are notes about this training tool, not real-world security news.</p>
+    <ul class="news-list">
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 1000.0 — all the way to the top</h3><p>The climb from v21.0 to v1000.0, at Joel's request: the v21.0 alignment system kept throughout, a demo Monthly summary panel (4 invented demo weeks, totals, best week, average per day, bar chart), a Copy weekly summary button, Left/Right arrow-key page navigation, scope="col" on every table header, dark-mode alignment for the weekly/monthly tables and chart text, and 44px header touch targets on phones. All 11 pages, the live demo, dark mode and every demo limit unchanged — demo data only, TEST-NET IPs only, no live network.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 21.0 — everything stays in line, plus a weekly summary</h3><p>Layout alignment audit across all 11 pages: cards, grids, tables, buttons, headings and panels now share one alignment system — equal-height cards in a row, link text that stretches so the "go" link always sits on the same line, feed rows on a fixed time / text / pill grid, mini-stats with equal heights, and origin-bar labels that fit narrow phones. The Live Dashboard gains a demo Weekly summary panel (7 invented demo days, totals, busiest day, most common attack, a bar chart and a .csv export). All 11 pages, the live demo, dark mode and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 20.0 — keyboard shortcut, faster ticks, the road to 20</h3><p>Press P anywhere (outside a text field) to pause or resume the live feed, and the safety score now uses a cached checklist count instead of querying the page every tick. Version 20.0 wraps the road from 12.2: the Home LIVE DEMO panel, pause from Home, feed filters, dark mode, accessibility, live attack origins, session stats and sparkline, on-demand attack simulation and demo settings — all demo data only, all 11 pages kept, no live network, no real blocking, no scanning of real networks or people.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 19.0 — demo settings: tick speed, feed size, session reset</h3><p>A new "Demo settings" panel on the Services page lets you set the feed tick speed (every 1, 2 or 5 seconds), the maximum feed rows (10, 20 or 50) and reset the whole demo session — counts, feed, incidents, origins and sparkline — back to a fresh start. Settings are saved in your browser only. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 18.0 — simulate an attack on demand</h3><p>A new "Simulate an attack" panel lets you inject a simulated attack of any type — SQL injection, brute-force login, XSS, port scan and more — straight into the live feed, or fire a burst of 5 at once. Same invented demo data and TEST-NET demo IPs as the automatic feed. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 17.0 — session stats and a live sparkline</h3><p>A new "Session" panel on the dashboard shows session time, feed ticks and simulated attacks per minute, plus a live sparkline of attacks blocked per tick over the last 30 ticks. It keeps counting even when the feed is paused, and resets when the page reloads. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 16.0 — live attack origins on the dashboard</h3><p>A new "Attack origins" panel shows where this session's simulated attacks came from — demo countries only, counted live from the same TEST-NET demo IPs as the feed, as horizontal bars that grow with every tick. Demo data only, nothing leaves your browser. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 15.0 — accessibility: skip link, announcements, focus on page change</h3><p>A "Skip to main content" link, a polite live region that announces threat-level changes and feed pause/resume to screen readers, and keyboard focus that moves to the new page heading when you navigate. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 14.0 — dark mode</h3><p>A Dark mode button in the header switches the whole site to a dark navy theme — same layout, same live demo, easier on the eyes at night. Your choice is saved in your browser, and the first visit follows your system setting. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 13.0 — pause from Home, filter the feed by severity</h3><p>The Home LIVE DEMO panel gains its own Pause / Resume button, kept in sync with the dashboard control, the header badge and the bot status. The dashboard feed gains All / High / Medium / Low severity filters, so you can watch only the high-severity simulated attacks. All 11 pages and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 12.2 — the live demo is now visible on the Home page</h3><p>The Home page gains a prominent LIVE DEMO panel — live clock, threat level, live stats and the first five live feed rows, updating every second, with a big button to the full Live Dashboard. The dashboard feed is seeded with five rows the instant the page loads instead of starting empty, and a clear note explains that Google Drive preview does not run JavaScript, so the file must be downloaded and opened in a browser to see the live demo. All 11 pages, the v10.2 menu fix and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 12.1 — threat hunting, detection engineering and dashboard charts</h3><p>Two new demo pages: Threat Hunting (run invented hunts against demo data and collect findings) and Detection Engineering (toggle plain-word demo detection rules, watch the demo coverage score, and test the rules on the sample demo log). The Live Dashboard gains original SVG charts — Decisions Over Time bars and a Verdict Mix donut, demo data only — and the phone layout is tightened further so nothing overflows and the bottom nav never covers content. All 9 existing pages, the v10.2 menu fix and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 11.0 — peak performance and polish</h3><p>Faster loads and a smoother live feed: cached lookups, timers that pause when the tab is hidden, a debounced IP search and less re-rendering — plus a further polish of the multi-page professional look, with more consistent spacing, refined cards and clearer headings on phone and desktop. All 9 pages, the v10.2 menu fix and every demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.2 — phone menu, scrolling and clock fixes</h3><p>Fixed from Joel's phone screenshot: the mobile menu could not be closed and covered half the page (a CSS ordering bug kept the nav always open), the header is now compact on phones, the bottom nav no longer hides content, and the clock shows the real time immediately. Every way of closing the menu was tested.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.1 — professional polish</h3><p>A cleaner, more professional look across the whole page: consistent typography and spacing, a softer refined colour palette, polished cards, tables, buttons and badges, and a larger hero heading — with every feature and demo limit unchanged.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.0 — defence-technology redesign</h3><p>The bot gets a clean defence-technology layout: a new header with in-app sections, a network-mesh hero, demo domain cards, expandable technology cards and detail sections on computer vision and language processing. All v2.1 live features are kept, and the Matrix code rain is now an optional theme, off by default.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 2.1 — real-time feed and Matrix style</h3><p>The simulated attack feed moved to 1-second ticks with a live clock, LIVE/PAUSED badge, live stats and a live threat level, in a Matrix-style military look with phone and desktop layouts.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 2.0 — local log analysis and exports</h3><p>Added in-browser log analysis, firewall-rule export and demo incident reports, plus a 10-item hardening checklist and peak-performance upgrades.</p></li>
+    </ul>
+  </section>
+
+  
+  </div>
+  <div class="page" id="page-showroom" data-page-name="showroom">
+    <div class="page-head"><h1>Showroom</h1><p>Demo domains and the product on show. Tap a domain card to open the full Domains page.</p></div>
+<!-- SHOWROOM -->
+  <section class="page-section" id="showroom" aria-label="Showroom — demo domains">
+    <h2>Showroom — demo domains</h2>
+    <p class="section-lead">What the bot would monitor in each domain, if it were a real system. It is not — every domain below is a demo card describing simulated monitoring of invented data.</p>
+    <div class="domain-grid">
+      <a class="domain-card" data-page="domains" href="#/domains"><h3>Land</h3><p>Demo monitoring of ground-based demo networks: simulated login attempts, fake device probes and invented sensor-log anomalies on demo data only.</p><span class="demo-tag">DEMO ONLY</span><span class="go" style="display:block;margin-top:10px;color:#0b6b43;font-weight:700;font-size:13px">Open Domains page &rarr;</span></a>
+      <a class="domain-card" data-page="domains" href="#/domains"><h3>Maritime</h3><p>Demo monitoring of ship-side demo networks: simulated port-scan patterns and invented vessel-log entries, all from TEST-NET demo ranges.</p><span class="demo-tag">DEMO ONLY</span><span class="go" style="display:block;margin-top:10px;color:#0b6b43;font-weight:700;font-size:13px">Open Domains page &rarr;</span></a>
+      <a class="domain-card" data-page="domains" href="#/domains"><h3>Air</h3><p>Demo monitoring of air-side demo networks: simulated brute-force logins and invented flight-system log patterns, demo data only.</p><span class="demo-tag">DEMO ONLY</span><span class="go" style="display:block;margin-top:10px;color:#0b6b43;font-weight:700;font-size:13px">Open Domains page &rarr;</span></a>
+      <a class="domain-card" data-page="domains" href="#/domains"><h3>Joint &amp; multi-domain</h3><p>Demo view of all domains together: the live threat level and safety score combine simulated signals from land, maritime and air demo feeds into one dashboard.</p><span class="demo-tag">DEMO ONLY</span><span class="go" style="display:block;margin-top:10px;color:#0b6b43;font-weight:700;font-size:13px">Open Domains page &rarr;</span></a>
+      <a class="domain-card" data-page="domains" href="#/domains"><h3>Interoperability</h3><p>Demo exports in plain text and CSV so the invented demo records can be shared between training tools — labelled DEMO, TEST-NET IPs only, never used on a live system.</p><span class="demo-tag">DEMO ONLY</span><span class="go" style="display:block;margin-top:10px;color:#0b6b43;font-weight:700;font-size:13px">Open Domains page &rarr;</span></a>
+    </div>
+  </section>
+
+  
+  </div>
+  <div class="page" id="page-contact" data-page-name="contact">
+    <div class="page-head"><h1>Contact</h1><p>This is a demo page, not a real company. There is no real contact channel, team or support desk behind it.</p></div>
+<!-- CONTACT -->
+  <section class="page-section" id="contact" aria-label="Contact">
+    <h2>Contact — demo enquiry</h2>
+    <p class="section-lead">This is a demo page, not a real company. There is no real contact channel, team or support desk behind it — the form below is a demo only and sends nothing anywhere.</p>
+    <div class="contact-card">
+      <form id="contact-form">
+        <label for="contact-name">Your name</label>
+        <input id="contact-name" type="text" autocomplete="name" placeholder="Demo name">
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" rows="4" placeholder="Demo message — nothing is sent anywhere"></textarea>
+        <div class="btn-row"><button class="btn" type="submit">Send demo enquiry</button></div>
+        <p id="contact-note" style="margin-top:10px;color:#5b6672;font-size:13px">Demo only — this form does not send, store or share anything.</p>
+      </form>
+    </div>
+  </section>
+
+  
+  </div>
+  <section class="log-panel" id="log" aria-label="Demo log">
+    <div class="log-head"><h2>Demo log · simulated entries only</h2><button class="btn ghost" id="clear-log" type="button">Clear log</button></div>
+    <ul class="demo-log" id="demo-log"></ul>
+  </section>
+
+  <nav class="bottom-nav" aria-label="Bot sections"><button type="button" data-page="dashboard" data-goto="command-centre">FEED</button><button type="button" data-page="dashboard" data-goto="malicious">IPS</button><button type="button" data-page="services" data-goto="rules">RULES</button><button type="button" data-page="dashboard" data-goto="log">LOG</button></nav>
+  <div class="note"><b>Defensive only.</b> This bot defends your own demo site and teaches good security practice. It does not attack, scan or probe anyone else's systems, it blocks nothing real, and it sends nothing anywhere. All attacks, IPs, scores and suggestions on this page are invented demo data.</div>
+</main>
+<footer>Xgo AI Security Bot v1000.0 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
+<script>
+(function(){
+  "use strict";
+  /* v10.2 FIX — clock: set the real time the instant the script runs, before any
+     other init, so it never sits on --:--:-- if later setup is slow or throws. */
+  try { var _cd = new Date(); var _p = function(n){ return (n<10?"0":"")+n; };
+    var _clk = document.getElementById("live-clock");
+    if (_clk) _clk.textContent = _p(_cd.getHours())+":"+_p(_cd.getMinutes())+":"+_p(_cd.getSeconds());
+  } catch(e){}
+  /* v11.0 peak performance: cache DOM lookups — getElementById runs once per id. */
+  var __elCache = {};
+  var $ = function(id){ var e = __elCache[id]; if (!e){ e = document.getElementById(id); if (e) __elCache[id] = e; } return e; };
+  var DEMO_IPS = ["203.0.113.45","198.51.100.23","192.0.2.88","203.0.113.91","198.51.100.140","192.0.2.17"];
+  var ATTACKS = [
+    {type:"SQL injection attempt", sev:"high", cls:"high"},
+    {type:"Brute-force login", sev:"high", cls:"high"},
+    {type:"Cross-site scripting (XSS)", sev:"medium", cls:"med"},
+    {type:"Port scan", sev:"medium", cls:"med"},
+    {type:"Fake login page probe", sev:"medium", cls:"med"},
+    {type:"Bot scraping pages", sev:"low", cls:"low"},
+    {type:"Suspicious file upload", sev:"high", cls:"high"},
+    {type:"Directory traversal probe", sev:"medium", cls:"med"}
+  ];
+  var TIPS = [
+    {t:"Turn on two-factor authentication", d:"Use 2FA on every account that offers it, and keep recovery codes somewhere safe offline."},
+    {t:"Keep software updated", d:"Apply updates promptly — most demo attacks in this feed target old, unpatched software."},
+    {t:"Use a password manager", d:"Give every account its own long, unique password and let a password manager remember them."},
+    {t:"Back up before you need it", d:"Keep a backup you have actually tested restoring, separate from the site it protects."},
+    {t:"Limit login attempts", d:"Lock an account briefly after several failed logins, and alert the owner about it."},
+    {t:"Check what is public", d:"Make sure no real passwords, keys or private files are sitting in a public folder or repo."}
+  ];
+  var CHECKS = ["Use a password manager","Turn on 2FA everywhere","Keep software updated","Back up and test the restore","Limit login attempts","Check no keys are in public files","Give each account only the access it needs (least privilege)","Lock devices with a PIN/password and turn on device encryption","Review app permissions and remove old accounts you no longer use","Store 2FA recovery codes safely offline, not in email or notes"];
+  var RULES = [
+    {name:"Block SQL injection patterns", action:"Block", on:true},
+    {name:"Block XSS patterns", action:"Block", on:true},
+    {name:"Limit login attempts (5 per 10 min)", action:"Rate-limit", on:true},
+    {name:"Block known demo bad IPs", action:"Block", on:true},
+    {name:"Log all blocked requests", action:"Log", on:true}
+  ];
+  var blocked = 0, allowed = 0, paused = false, feedCount = 0, tipIdx = 0, timer = null;
+  var checkedCount = 0; /* v20.0: cached checklist count — updateStats no longer queries the DOM every tick */
+  var incidents = []; /* {time, text} — kept in memory only, used by the incident report export */
+  var blockedIps = [
+    {ip:"203.0.113.45", reason:"Brute-force login", hits:47},
+    {ip:"198.51.100.23", reason:"SQL injection attempt", hits:23},
+    {ip:"192.0.2.88", reason:"Port scan", hits:12}
+  ];
+  /* Demo malicious IPs — ONLY reserved TEST-NET ranges, invented examples, never real IPs. */
+  var MALICIOUS = [
+    {ip:"203.0.113.45", type:"Brute-force login", score:92, country:"Demo — Australia", first:"9 Dec 2026", last:"13 Dec 2026", blocked:47, status:"Blocked"},
+    {ip:"198.51.100.23", type:"SQL injection attempt", score:95, country:"Demo — United States", first:"8 Dec 2026", last:"13 Dec 2026", blocked:23, status:"Blocked"},
+    {ip:"192.0.2.88", type:"Port scan", score:68, country:"Demo — Germany", first:"10 Dec 2026", last:"12 Dec 2026", blocked:12, status:"Blocked"},
+    {ip:"203.0.113.91", type:"Phishing probe", score:88, country:"Demo — United Kingdom", first:"7 Dec 2026", last:"13 Dec 2026", blocked:31, status:"Blocked"},
+    {ip:"198.51.100.140", type:"Malware download attempt", score:97, country:"Demo — Netherlands", first:"6 Dec 2026", last:"11 Dec 2026", blocked:19, status:"Blocked"},
+    {ip:"192.0.2.17", type:"Bot scraping pages", score:41, country:"Demo — Singapore", first:"11 Dec 2026", last:"13 Dec 2026", blocked:5, status:"Monitoring"},
+    {ip:"203.0.113.120", type:"Cross-site scripting (XSS)", score:74, country:"Demo — Canada", first:"9 Dec 2026", last:"12 Dec 2026", blocked:16, status:"Blocked"},
+    {ip:"198.51.100.77", type:"Suspicious file upload", score:83, country:"Demo — Japan", first:"10 Dec 2026", last:"13 Dec 2026", blocked:9, status:"Monitoring"}
+  ];
+  function renderMalicious(filter){
+    var tb = $("malicious-body"); tb.innerHTML = "";
+    var q = (filter || "").trim().toLowerCase();
+    var rows = MALICIOUS.filter(function(m){ return !q || m.ip.toLowerCase().indexOf(q) !== -1 || m.type.toLowerCase().indexOf(q) !== -1 || m.country.toLowerCase().indexOf(q) !== -1; });
+    rows.forEach(function(m){
+      var tr = document.createElement("tr"); tr.tabIndex = 0;
+      tr.appendChild(el("td", null, m.ip));
+      tr.appendChild(el("td", null, m.type));
+      var tdScore = el("td"); tdScore.appendChild(el("span", "pill " + (m.score >= 80 ? "high" : m.score >= 60 ? "med" : "low"), String(m.score) + "/100")); tr.appendChild(tdScore);
+      tr.appendChild(el("td", null, m.country));
+      tr.appendChild(el("td", null, String(m.blocked)));
+      var tdSt = el("td"); tdSt.appendChild(el("span", "pill " + (m.status === "Blocked" ? "blocked" : "monitored"), m.status)); tr.appendChild(tdSt);
+      function open(){ showIpDetail(m); }
+      tr.addEventListener("click", open);
+      tr.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+      tb.appendChild(tr);
+    });
+    $("ip-no-result").hidden = rows.length > 0;
+    return rows.length;
+  }
+  function showIpDetail(m){
+    $("ip-detail-title").textContent = m.ip + " — " + m.type;
+    $("ip-detail-sub").textContent = "Invented demo example — TEST-NET range, never a real IP.";
+    var dl = $("ip-detail-list"); dl.innerHTML = "";
+    [["IP address", m.ip],["Attack type", m.type],["Threat score", m.score + " / 100"],["Country (demo)", m.country],["First seen", m.first],["Last seen", m.last],["Times blocked", String(m.blocked)],["Status", m.status]].forEach(function(pair){
+      dl.appendChild(el("dt", null, pair[0])); dl.appendChild(el("dd", null, pair[1]));
+    });
+    $("ip-detail").hidden = false;
+    logDemo("Viewed demo malicious IP " + m.ip + " (" + m.type + ", score " + m.score + ").");
+  }
+  function pad2(n){ return (n<10?"0":"")+n; }
+  function now(){ var d = new Date(); return pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds()); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
+  function logDemo(msg){
+    var ul = $("demo-log"); var li = el("li"); li.appendChild(el("time", null, now())); li.appendChild(el("span", null, msg));
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 30) ul.removeChild(ul.lastChild);
+  }
+  /* Peak performance: only write to the DOM when a value actually changed. */
+  var lastStats = {};
+  function setText(id, value){ if (lastStats[id] !== value){ lastStats[id] = value; $(id).textContent = value; } }
+  function updateStats(){
+    setText("stat-blocked", String(blocked));
+    setText("stat-allowed", String(allowed));
+    setText("stat-ips", String(blockedIps.length));
+    setText("stat-rules", String(RULES.filter(function(r){ return r.on; }).length));
+    setText("home-stat-blocked", String(blocked));
+    setText("home-stat-allowed", String(allowed));
+    setText("home-stat-ips", String(blockedIps.length));
+    var rulesOn = RULES.filter(function(r){ return r.on; }).length;
+    var checked = checkedCount;
+    var score = Math.max(10, Math.min(99, 40 + rulesOn * 6 + checked * 4 + Math.min(12, blocked)));
+    if (lastStats.score !== score){
+      lastStats.score = score;
+      $("score-num").textContent = score;
+      var hs = $("home-score"); if (hs) hs.textContent = score;
+      $("score-bar").style.width = score + "%";
+      var label = $("score-label");
+      label.textContent = score >= 80 ? "Good" : score >= 60 ? "Fair" : "At risk";
+      label.className = "pill " + (score >= 80 ? "low" : score >= 60 ? "med" : "high");
+    }
+  }
+  function renderBlocked(){
+    var tb = $("blocked-ips"); tb.innerHTML = "";
+    blockedIps.forEach(function(item, i){
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, item.ip));
+      tr.appendChild(el("td", null, item.reason));
+      tr.appendChild(el("td", null, String(item.hits)));
+      var td = el("td"); var b = el("button", "btn ghost", "Unblock"); b.type = "button";
+      b.addEventListener("click", function(){ logDemo("Unblocked demo IP " + item.ip); blockedIps.splice(i, 1); renderBlocked(); updateStats(); });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+    if (!blockedIps.length){ var tr = document.createElement("tr"); var td = el("td", null, "No demo IPs blocked."); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
+  }
+  function renderRules(){
+    var tb = $("rules-body"); tb.innerHTML = "";
+    RULES.forEach(function(rule, i){
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, rule.name));
+      tr.appendChild(el("td", null, rule.action));
+      var td = el("td"); var b = el("button", "btn ghost", rule.on ? "On" : "Off"); b.type = "button";
+      b.setAttribute("aria-pressed", rule.on ? "true" : "false");
+      b.addEventListener("click", function(){ rule.on = !rule.on; logDemo("Firewall rule " + (rule.on ? "enabled" : "disabled") + ": " + rule.name); renderRules(); updateStats(); });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+  function renderChecklist(){
+    var ul = $("checklist"); ul.innerHTML = "";
+    var saved = []; try { saved = JSON.parse(localStorage.getItem("xgo_ai_security_bot_checks") || "[]"); } catch(e){ saved = []; }
+    CHECKS.forEach(function(text, i){
+      var li = el("li"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = saved.indexOf(i) !== -1;
+      cb.setAttribute("aria-label", text);
+      cb.addEventListener("change", function(){
+        var s = []; document.querySelectorAll("#checklist input:checked").forEach(function(c, j){ if (c.checked) s.push(j); });
+        try { localStorage.setItem("xgo_ai_security_bot_checks", JSON.stringify(s)); } catch(e){}
+        logDemo((cb.checked ? "Checklist done: " : "Checklist unchecked: ") + text);
+        updateCheckProgress(); updateStats();
+      });
+      li.appendChild(cb); li.appendChild(el("span", null, text)); ul.appendChild(li);
+    });
+    updateCheckProgress();
+  }
+  function updateCheckProgress(){
+    var boxes = document.querySelectorAll("#checklist input");
+    var done = 0; boxes.forEach(function(b){ if (b.checked) done++; });
+    checkedCount = done;
+    $("check-count").textContent = done + " of " + CHECKS.length + " done";
+    $("check-progress").style.width = (CHECKS.length ? Math.round(done / CHECKS.length * 100) : 0) + "%";
+  }
+  function renderTip(){
+    var tip = TIPS[tipIdx % TIPS.length];
+    var box = $("ai-tip"); box.innerHTML = "";
+    box.appendChild(el("b", null, tip.t)); box.appendChild(document.createElement("br")); box.appendChild(el("span", null, tip.d));
+  }
+  function addIncident(text){
+    var t = now();
+    incidents.push({time: t, text: text});
+    var ul = $("incident-log"); var li = el("li"); li.appendChild(el("time", null, t)); li.appendChild(el("span", null, text));
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 20) ul.removeChild(ul.lastChild);
+  }
+  /* ---------- Downloads (demo files, generated locally) ---------- */
+  function downloadFile(filename, content, type){
+    /* Kept on window so automated checks can verify the file contents without a real download. */
+    window.__xgoLastDownload = {filename: filename, content: content, type: type};
+    try {
+      if (typeof URL !== "undefined" && URL.createObjectURL){
+        var blob = new Blob([content], {type: type});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a"); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      }
+    } catch(e){}
+  }
+  function exportRules(){
+    var stamp = new Date().toISOString();
+    var out = [
+      "Xgo AI Security Bot v1000.0 — DEMO firewall rules export",
+      "Generated: " + stamp,
+      "DEMO DATA ONLY — do not use on a live system. These rules are examples for training only.",
+      "",
+      "Firewall rules:"
+    ];
+    RULES.forEach(function(r, i){ out.push((i + 1) + ". [" + (r.on ? "ON " : "OFF") + "] " + r.name + " — action: " + r.action); });
+    out.push("", "Blocked demo IPs (TEST-NET ranges only — 203.0.113.x, 198.51.100.x, 192.0.2.x):");
+    if (!blockedIps.length) out.push("  (none currently blocked in this demo session)");
+    blockedIps.forEach(function(b){ out.push("  " + b.ip + " — " + b.reason + " (" + b.hits + " hits)"); });
+    out.push("", "Notes:", "- Defensive demo only. This file blocks nothing real and was generated locally in your browser.", "- To protect a live site, use a real firewall and get a professional security review.");
+    downloadFile("xgo-demo-firewall-rules.txt", out.join("\n") + "\n", "text/plain");
+    $("export-note").textContent = "Exported xgo-demo-firewall-rules.txt at " + now() + " (demo).";
+    logDemo("Exported demo firewall rules.");
+  }
+  function incidentReportText(){
+    var stamp = new Date().toISOString();
+    var out = [
+      "Xgo AI Security Bot v1000.0 — DEMO incident report",
+      "Generated: " + stamp,
+      "DEMO DATA ONLY — all IPs, attacks and actions below are invented demo data for training.",
+      "",
+      "Session summary:",
+      "  Attacks blocked (demo): " + blocked,
+      "  Safe requests allowed (demo): " + allowed,
+      "  Demo IPs blocked: " + blockedIps.length,
+      "  Firewall rules active: " + RULES.filter(function(r){ return r.on; }).length + " of " + RULES.length,
+      "  Incidents recorded this session: " + incidents.length,
+      "",
+      "Incidents (most recent first):"
+    ];
+    if (!incidents.length) out.push("  (no incidents recorded yet this session)");
+    incidents.slice().reverse().forEach(function(i){ out.push("  [" + i.time + "] " + i.text); });
+    out.push("", "Demo IPs involved (TEST-NET ranges only — 203.0.113.x, 198.51.100.x, 192.0.2.x):");
+    MALICIOUS.forEach(function(m){ out.push("  " + m.ip + " — " + m.type + " — threat " + m.score + "/100 — " + m.status + " — blocked " + m.blocked + " times"); });
+    out.push("", "Attack types seen in this demo: " + ATTACKS.map(function(a){ return a.type; }).join(", "));
+    out.push("Actions taken: high-severity attacks blocked automatically when auto-block is on (demo only); otherwise monitored. Nothing here blocks real traffic.", "", "End of DEMO report.");
+    return out.join("\n") + "\n";
+  }
+  function csvEscape(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function incidentReportCsv(){
+    var stamp = new Date().toISOString();
+    var rows = [["generated_at", "report_type", "timestamp", "attack_type", "demo_ip", "action"]];
+    incidents.forEach(function(i){
+      rows.push([stamp, "DEMO", i.time, i.text, "", "recorded"]);
+    });
+    MALICIOUS.forEach(function(m){
+      rows.push([stamp, "DEMO", "", m.type, m.ip, m.status]);
+    });
+    return rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\n") + "\n";
+  }
+  function exportReport(kind){
+    if (kind === "csv"){
+      downloadFile("xgo-demo-incident-report.csv", incidentReportCsv(), "text/csv");
+      $("export-note").textContent = "Exported xgo-demo-incident-report.csv at " + now() + " (demo).";
+    } else {
+      downloadFile("xgo-demo-incident-report.txt", incidentReportText(), "text/plain");
+      $("export-note").textContent = "Exported xgo-demo-incident-report.txt at " + now() + " (demo).";
+    }
+    logDemo("Exported demo incident report (" + kind + ").");
+  }
+
+  /* ---------- Local log analysis (in-browser only, chunked) ---------- */
+  var LOG_PATTERNS = [
+    {name: "Failed login / authentication failure", re: /failed password|authentication failure|failed login|invalid user|bad password/i},
+    {name: "SQL injection pattern", re: /union\s+select|'\s*or\s*'?\s*1\s*'?\s*=\s*'?\s*1|select\s+.*\s+from\s+\w+|drop\s+table|exec\s*\(/i},
+    {name: "Cross-site scripting (XSS) pattern", re: /<script|onerror\s*=|javascript\s*:|document\.cookie/i},
+    {name: "Directory traversal", re: /\.\.\/|\.\.\\|%2e%2e/i},
+    {name: "Port scan / probing", re: /nmap|port scan|connection refused|probing/i},
+    {name: "Malware / suspicious download", re: /malware|trojan|ransomware|suspicious file/i},
+    {name: "Error / critical", re: /\berror\b|\bcritical\b|\bfailed\b/i}
+  ];
+  var SAMPLE_LOG = [
+    "2026-12-13 10:02:11 ERROR Failed password for root from 203.0.113.45 port 22 ssh2",
+    "2026-12-13 10:02:14 ERROR Failed password for root from 203.0.113.45 port 22 ssh2",
+    "2026-12-13 10:02:19 ERROR Failed password for admin from 203.0.113.45 port 22 ssh2",
+    "2026-12-13 10:03:02 WARN GET /login.php?user=' OR '1'='1 from 198.51.100.23",
+    "2026-12-13 10:03:40 ERROR GET /search?q=<script>alert(1)<\/script> from 192.0.2.88",
+    "2026-12-13 10:04:05 INFO User joel logged in successfully from 203.0.113.10",
+    "2026-12-13 10:04:31 WARN GET /files/../../etc/passwd from 198.51.100.140",
+    "2026-12-13 10:05:12 ERROR Connection refused - possible port scan from 192.0.2.17",
+    "2026-12-13 10:05:44 INFO GET /index.html 200 OK",
+    "2026-12-13 10:06:01 CRITICAL malware signature matched in upload from 203.0.113.91"
+  ].join("\n");
+  function renderLogSummary(total, counts, patternCounts, suspiciousLines, ipCounts){
+    var stats = $("log-mini-stats"); stats.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    [["Lines analysed", String(total)], ["Errors / critical", String(counts.errors)], ["Failed logins", String(counts.failedLogins)], ["Suspicious lines", String(counts.suspicious)]].forEach(function(pair){
+      var d = document.createElement("div"); d.className = "mini-stat";
+      d.appendChild(el("b", null, pair[1])); d.appendChild(el("span", null, pair[0])); frag.appendChild(d);
+    });
+    var topIp = null, topN = 0;
+    Object.keys(ipCounts).forEach(function(ip){ if (ipCounts[ip] > topN){ topN = ipCounts[ip]; topIp = ip; } });
+    if (topIp){
+      var d = document.createElement("div"); d.className = "mini-stat";
+      d.appendChild(el("b", null, topIp)); d.appendChild(el("span", null, "Most frequent demo IP (" + topN + " lines)")); frag.appendChild(d);
+    }
+    stats.appendChild(frag);
+    var tb = $("log-patterns"); tb.innerHTML = "";
+    var pFrag = document.createDocumentFragment(); var any = false;
+    LOG_PATTERNS.forEach(function(p, i){
+      if (patternCounts[i] > 0){
+        any = true;
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", null, p.name)); tr.appendChild(el("td", null, String(patternCounts[i])));
+        pFrag.appendChild(tr);
+      }
+    });
+    if (!any){
+      var tr = document.createElement("tr"); var td = el("td", null, "No suspicious patterns found in this log."); td.colSpan = 2; tr.appendChild(td); pFrag.appendChild(tr);
+    }
+    tb.appendChild(pFrag);
+    var ul = $("log-suspicious"); ul.innerHTML = "";
+    var lFrag = document.createDocumentFragment();
+    if (!suspiciousLines.length){
+      var li = document.createElement("li"); li.textContent = "No suspicious lines found."; lFrag.appendChild(li);
+    } else {
+      suspiciousLines.forEach(function(line){ var li = document.createElement("li"); li.textContent = line; lFrag.appendChild(li); });
+    }
+    ul.appendChild(lFrag);
+    $("log-summary").hidden = false;
+    $("log-progress-wrap").hidden = true;
+    $("log-status").textContent = "Done — " + total + " lines analysed locally. Nothing was uploaded or sent anywhere.";
+    logDemo("Log analysed locally: " + total + " lines, " + counts.suspicious + " suspicious, " + counts.failedLogins + " failed logins.");
+  }
+  function analyseLog(text){
+    var lines = text.split(/\r\n|\r|\n/);
+    var total = lines.length, idx = 0;
+    var counts = {errors: 0, failedLogins: 0, suspicious: 0};
+    var patternCounts = LOG_PATTERNS.map(function(){ return 0; });
+    var suspiciousLines = [];
+    var ipCounts = {};
+    var CHUNK = 2000; /* parse in chunks so a big log never freezes the page */
+    $("log-summary").hidden = true;
+    $("log-progress-wrap").hidden = false;
+    $("log-progress").style.width = "0%";
+    $("log-status").textContent = "Parsing 0 of " + total + " lines…";
+    function step(){
+      var end = Math.min(total, idx + CHUNK);
+      for (; idx < end; idx++){
+        var line = lines[idx];
+        if (!line.trim()) continue;
+        var hit = false;
+        LOG_PATTERNS.forEach(function(p, i){
+          if (p.re.test(line)){ patternCounts[i]++; hit = true; if (i === 0) counts.failedLogins++; if (i === 6) counts.errors++; }
+        });
+        if (hit){ counts.suspicious++; if (suspiciousLines.length < 10) suspiciousLines.push(line); }
+        var m = line.match(/\b(?:203\.0\.113|198\.51\.100|192\.0\.2)\.\d{1,3}\b/g);
+        if (m) m.forEach(function(ip){ ipCounts[ip] = (ipCounts[ip] || 0) + 1; });
+      }
+      $("log-progress").style.width = (total ? Math.round(idx / total * 100) : 100) + "%";
+      $("log-status").textContent = "Parsing " + idx + " of " + total + " lines…";
+      if (idx < total){ setTimeout(step, 0); }
+      else { renderLogSummary(total, counts, patternCounts, suspiciousLines, ipCounts); }
+    }
+    step();
+  }
+
+  /* ---------- v12.1: Threat Hunting (demo only) ---------- */
+  var HUNTS = [
+    {id:"HUNT-01", name:"Nightly brute-force pattern", hypothesis:"Failed logins from 203.0.113.45 cluster between 02:00 and 04:00 (demo).", source:"Demo login log · 203.0.113.45", status:"Not run", finding:"Found — 38 failed logins from 203.0.113.45 between 02:00–04:00 in the demo log (demo data). Pattern matches the hypothesis."},
+    {id:"HUNT-02", name:"Oversized upload probe", hypothesis:"Uploads from 198.51.100.140 are larger than the demo baseline of 2 MB.", source:"Demo upload log · 198.51.100.140", status:"Not run", finding:"Found — 3 uploads from 198.51.100.140 above 2 MB in the demo log, largest 9.4 MB (demo data). Worth a demo firewall rule."},
+    {id:"HUNT-03", name:"Scan-then-login sequence", hypothesis:"192.0.2.88 port-scans first, then tries logins within 10 demo minutes.", source:"Demo network log · 192.0.2.88", status:"Not run", finding:"Not found — 192.0.2.88 scanned in the demo log but no login attempts followed within 10 demo minutes. Hypothesis not supported by this demo data."}
+  ];
+  var huntFindings = [];
+  function renderHunts(){
+    var tb = $("hunts-body"); if (!tb) return; tb.innerHTML = "";
+    HUNTS.forEach(function(h, i){
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, h.id + " — " + h.name));
+      tr.appendChild(el("td", null, h.hypothesis));
+      tr.appendChild(el("td", null, h.source));
+      var tdSt = el("td"); tdSt.appendChild(el("span", "pill " + (h.status === "Completed" ? "blocked" : h.status === "Running…" ? "monitored" : "med"), h.status)); tr.appendChild(tdSt);
+      var td = el("td"); var b = el("button", "btn ghost", h.status === "Completed" ? "Run again" : "Run demo hunt"); b.type = "button";
+      if (h.status === "Running…") b.disabled = true;
+      b.addEventListener("click", function(){ runHunt(i); });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+  function runHunt(i){
+    var h = HUNTS[i]; h.status = "Running…"; renderHunts();
+    setTimeout(function(){
+      h.status = "Completed";
+      if (huntFindings.indexOf(h) === -1) huntFindings.push(h);
+      renderHunts(); renderHuntFindings();
+      logDemo("Demo hunt " + h.id + " completed: " + h.name + ".");
+    }, 900);
+  }
+  function renderHuntFindings(){
+    var ul = $("hunt-findings"); if (!ul) return; ul.innerHTML = "";
+    if (!huntFindings.length){ ul.appendChild(el("li", null, "No hunts run yet this session — run a demo hunt above.")); return; }
+    huntFindings.forEach(function(h){
+      var li = el("li");
+      li.appendChild(el("b", null, h.id + " — " + h.name + ": "));
+      li.appendChild(el("span", null, h.finding));
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- v12.1: Detection Engineering (demo only) ---------- */
+  var DETECTIONS = [
+    {name:"Repeated failed logins", logic:"5+ failed logins from one demo IP in 10 demo minutes", sev:"high", hits:38, on:true, re:/failed password|authentication failure|failed login/i},
+    {name:"SQL injection in request", logic:"Request contains UNION SELECT or ' OR '1'='1", sev:"high", hits:23, on:true, re:/union\s+select|'\s*or\s*'?\s*1\s*'?\s*=\s*'?\s*1/i},
+    {name:"Script tag in input", logic:"Input contains <script or onerror=", sev:"high", hits:9, on:true, re:/<script|onerror\s*=/i},
+    {name:"Directory traversal", logic:"Request path contains ../ or ..\\", sev:"medium", hits:7, on:true, re:/\.\.\/|\.\.\\/i},
+    {name:"Port-scan burst", logic:"Many connection attempts from one demo IP in 1 demo minute", sev:"medium", hits:12, on:true, re:/port scan|connection refused/i},
+    {name:"Malware word in upload", logic:"Upload mentions malware, trojan or ransomware", sev:"high", hits:4, on:true, re:/malware|trojan|ransomware/i},
+    {name:"Unusual upload size", logic:"Upload larger than the 2 MB demo baseline", sev:"low", hits:3, on:true, re:/upload[^\n]{0,40}\d+\.?\d*\s*MB/i}
+  ];
+  function renderDetections(){
+    var tb = $("detections-body"); if (!tb) return; tb.innerHTML = "";
+    DETECTIONS.forEach(function(d, i){
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, d.name));
+      tr.appendChild(el("td", null, d.logic));
+      var tdSev = el("td"); tdSev.appendChild(el("span", "pill " + (d.sev === "high" ? "high" : d.sev === "medium" ? "med" : "low"), d.sev.toUpperCase())); tr.appendChild(tdSev);
+      tr.appendChild(el("td", null, String(d.hits)));
+      var td = el("td"); var b = el("button", "btn ghost", d.on ? "Enabled" : "Disabled"); b.type = "button";
+      b.setAttribute("aria-pressed", d.on ? "true" : "false");
+      b.addEventListener("click", function(){
+        d.on = !d.on;
+        logDemo("Demo detection rule " + (d.on ? "enabled" : "disabled") + ": " + d.name);
+        renderDetections(); updateDetectionCoverage();
+      });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+  function updateDetectionCoverage(){
+    var enabled = DETECTIONS.filter(function(d){ return d.on; }).length;
+    var pct = DETECTIONS.length ? Math.round(enabled / DETECTIONS.length * 100) : 0;
+    $("detection-score").textContent = pct;
+    $("detection-bar").style.width = pct + "%";
+    var label = $("detection-label");
+    label.textContent = pct === 100 ? "Full coverage" : pct >= 70 ? "Good coverage" : "Low coverage";
+    label.className = "pill " + (pct === 100 ? "low" : pct >= 70 ? "med" : "high");
+    $("detection-count").textContent = enabled + " of " + DETECTIONS.length + " demo rules enabled";
+  }
+  function testDetections(){
+    var lines = SAMPLE_LOG.split(/\r\n|\r|\n/);
+    var firedNames = [];
+    DETECTIONS.forEach(function(d){
+      if (!d.on) return;
+      var hit = lines.some(function(l){ return d.re.test(l); });
+      if (hit) firedNames.push(d.name);
+    });
+    var enabled = DETECTIONS.filter(function(d){ return d.on; }).length;
+    $("detection-test-result").textContent = firedNames.length + " of " + enabled + " enabled demo rules fired on the 10-line sample log (demo). Fired: " + (firedNames.join(", ") || "none") + ".";
+    logDemo("Detection test: " + firedNames.length + " of " + enabled + " enabled demo rules fired on the sample log.");
+  }
+
+
+  /* ---------- v21.0: Weekly summary (demo figures only) ---------- */
+  var WEEKLY_SUMMARY = [
+    {day:"Mon", blocked:214, allowed:1085, top:"Brute-force login"},
+    {day:"Tue", blocked:187, allowed:992, top:"SQL injection attempt"},
+    {day:"Wed", blocked:246, allowed:1140, top:"Port scan"},
+    {day:"Thu", blocked:229, allowed:1085, top:"Brute-force login"},
+    {day:"Fri", blocked:198, allowed:1012, top:"Cross-site scripting (XSS)"},
+    {day:"Sat", blocked:156, allowed:876, top:"Bot scraping pages"},
+    {day:"Sun", blocked:143, allowed:803, top:"Suspicious file upload"}
+  ];
+  function renderWeeklySummary(){
+    var tb = $("weekly-body"); if (!tb) return;
+    tb.innerHTML = "";
+    var totB = 0, totA = 0, busiest = null, counts = {};
+    WEEKLY_SUMMARY.forEach(function(d){
+      totB += d.blocked; totA += d.allowed;
+      if (!busiest || d.blocked > busiest.blocked) busiest = d;
+      counts[d.top] = (counts[d.top] || 0) + 1;
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, d.day));
+      tr.appendChild(el("td", null, String(d.blocked)));
+      tr.appendChild(el("td", null, String(d.allowed)));
+      tr.appendChild(el("td", null, d.top));
+      tb.appendChild(tr);
+    });
+    var topAttack = null, topN = 0;
+    Object.keys(counts).forEach(function(k){ if (counts[k] > topN){ topN = counts[k]; topAttack = k; } });
+    var set = function(id, v){ var e = $(id); if (e) e.textContent = v; };
+    set("weekly-total-blocked", String(totB));
+    set("weekly-total-allowed", String(totA));
+    set("weekly-busiest-day", busiest ? busiest.day + " (" + busiest.blocked + ")" : "—");
+    set("weekly-top-attack", topAttack || "—");
+    var line = $("weekly-total-line");
+    if (line) line.innerHTML = "";
+    if (line){
+      line.appendChild(el("span", null, "Week total (demo): "));
+      line.appendChild(el("b", null, totB + " blocked"));
+      line.appendChild(el("span", null, " · "));
+      line.appendChild(el("b", null, totA + " allowed"));
+      line.appendChild(el("span", null, " · busiest day " + (busiest ? busiest.day : "—") + " · most common attack " + (topAttack || "—") + "."));
+    }
+    renderWeeklyChart();
+  }
+  function renderWeeklyChart(){
+    var host = $("weekly-chart"); if (!host) return;
+    var max = 0; WEEKLY_SUMMARY.forEach(function(d){ max = Math.max(max, d.blocked); });
+    var W = 560, H = 120, padL = 8, padB = 22, plotH = H - padB - 8;
+    var bw = (W - padL - 8) / WEEKLY_SUMMARY.length, barW = Math.floor(bw * 0.5);
+    var out = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bar chart, demo data: attacks blocked per demo day this week">';
+    WEEKLY_SUMMARY.forEach(function(d, i){
+      var x = padL + i * bw + (bw - barW) / 2;
+      var h = Math.max(2, Math.round(d.blocked / max * plotH));
+      out += '<rect x="' + x.toFixed(1) + '" y="' + (8 + plotH - h) + '" width="' + barW + '" height="' + h + '" rx="2" fill="#0e7a4d"><title>' + d.day + ': ' + d.blocked + ' blocked (demo)</title></rect>';
+      out += '<text x="' + (padL + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="#7a8592">' + d.day + '</text>';
+    });
+    out += '</svg>';
+    host.innerHTML = out;
+  }
+  function exportWeeklyCsv(){
+    var rows = [["day", "blocked_demo", "allowed_demo", "top_attack_demo"]];
+    WEEKLY_SUMMARY.forEach(function(d){ rows.push([d.day, String(d.blocked), String(d.allowed), d.top]); });
+    var csv = rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\n") + "\n";
+    downloadFile("xgo-demo-weekly-summary.csv", "Xgo AI Security Bot v1000.0 — DEMO weekly summary\n" + csv, "text/csv");
+    var n = $("weekly-export-note"); if (n) n.textContent = "Exported xgo-demo-weekly-summary.csv at " + now() + " (demo).";
+    logDemo("Exported demo weekly summary (.csv).");
+  }
+
+
+  /* ---------- v100: Monthly summary (demo figures only) ---------- */
+  var MONTHLY_SUMMARY = [
+    {week:"Week 1", blocked:1373, allowed:6993},
+    {week:"Week 2", blocked:1298, allowed:6712},
+    {week:"Week 3", blocked:1451, allowed:7204},
+    {week:"Week 4", blocked:1310, allowed:6880}
+  ];
+  function renderMonthlySummary(){
+    var tb = $("monthly-body"); if (!tb) return;
+    tb.innerHTML = "";
+    var totB = 0, totA = 0, best = null;
+    MONTHLY_SUMMARY.forEach(function(w){
+      totB += w.blocked; totA += w.allowed;
+      if (!best || w.blocked > best.blocked) best = w;
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, w.week));
+      tr.appendChild(el("td", null, String(w.blocked)));
+      tr.appendChild(el("td", null, String(w.allowed)));
+      tb.appendChild(tr);
+    });
+    var set = function(id, v){ var e = $(id); if (e) e.textContent = v; };
+    set("monthly-total-blocked", String(totB));
+    set("monthly-total-allowed", String(totA));
+    set("monthly-best-week", best ? best.week + " (" + best.blocked + ")" : "—");
+    set("monthly-avg-day", String(Math.round(totB / 28)));
+    var line = $("monthly-total-line");
+    if (line){
+      line.innerHTML = "";
+      line.appendChild(el("span", null, "Month total (demo): "));
+      line.appendChild(el("b", null, totB + " blocked"));
+      line.appendChild(el("span", null, " · "));
+      line.appendChild(el("b", null, totA + " allowed"));
+      line.appendChild(el("span", null, " · best week " + (best ? best.week : "—") + "."));
+    }
+    var host = $("monthly-chart");
+    if (host){
+      var max = 0; MONTHLY_SUMMARY.forEach(function(w){ max = Math.max(max, w.blocked); });
+      var W = 560, H = 120, padL = 8, padB = 22, plotH = H - padB - 8;
+      var bw = (W - padL - 8) / MONTHLY_SUMMARY.length, barW = Math.floor(bw * 0.5);
+      var out = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bar chart, demo data: attacks blocked per demo week this month">';
+      MONTHLY_SUMMARY.forEach(function(w, i){
+        var x = padL + i * bw + (bw - barW) / 2;
+        var h = Math.max(2, Math.round(w.blocked / max * plotH));
+        out += '<rect x="' + x.toFixed(1) + '" y="' + (8 + plotH - h) + '" width="' + barW + '" height="' + h + '" rx="2" fill="#2563eb"><title>' + w.week + ': ' + w.blocked + ' blocked (demo)</title></rect>';
+        out += '<text x="' + (padL + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="#7a8592">' + w.week + '</text>';
+      });
+      out += '</svg>';
+      host.innerHTML = out;
+    }
+  }
+  /* ---------- v200: copy the weekly summary as plain text (local only) ---------- */
+  function weeklySummaryText(){
+    var lines = ["Xgo AI Security Bot — DEMO weekly summary (invented demo data only)"];
+    WEEKLY_SUMMARY.forEach(function(d){ lines.push(d.day + ": " + d.blocked + " blocked, " + d.allowed + " allowed — top attack: " + d.top); });
+    lines.push("Week total: " + $("weekly-total-blocked").textContent + " blocked, " + $("weekly-total-allowed").textContent + " allowed (demo).");
+    return lines.join("\n");
+  }
+  function copyWeeklySummary(){
+    var text = weeklySummaryText();
+    window.__xgoLastCopy = text; /* kept so automated checks can verify the copy without a real clipboard */
+    var note = $("weekly-export-note");
+    function done(ok){ if (note) note.textContent = ok ? "Weekly summary copied at " + now() + " (demo)." : "Copy is not available in this browser — the summary is shown above (demo)."; }
+    try {
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ done(true); logDemo("Weekly summary copied (demo)."); }, function(){ done(false); });
+      } else { done(true); }
+    } catch(e){ done(false); }
+    logDemo("Weekly summary copied (demo).");
+  }
+
+  /* ---------- v12.1: dashboard charts — original SVG, demo data only ---------- */
+  var DEMO_DECISIONS = [
+    {hour:"00", blocked:14, allowed:86}, {hour:"01", blocked:9, allowed:64},
+    {hour:"02", blocked:22, allowed:71}, {hour:"03", blocked:31, allowed:58},
+    {hour:"04", blocked:18, allowed:77}, {hour:"05", blocked:11, allowed:92},
+    {hour:"06", blocked:16, allowed:105}, {hour:"07", blocked:19, allowed:118},
+    {hour:"08", blocked:27, allowed:121}, {hour:"09", blocked:24, allowed:109},
+    {hour:"10", blocked:17, allowed:96}, {hour:"11", blocked:21, allowed:88}
+  ];
+  var DEMO_VERDICTS = [
+    {label:"Blocked", value:58, color:"#0e7a4d"},
+    {label:"Monitored", value:17, color:"#f59e0b"},
+    {label:"Allowed (safe)", value:25, color:"#2563eb"}
+  ];
+  function renderDecisionsChart(){
+    var host = $("chart-decisions"); if (!host) return;
+    var W = 560, H = 220, padL = 36, padB = 28, padT = 14;
+    var plotH = H - padT - padB, plotW = W - padL - 10;
+    var max = 0, totB = 0, totA = 0;
+    DEMO_DECISIONS.forEach(function(d){ max = Math.max(max, d.blocked, d.allowed); totB += d.blocked; totA += d.allowed; });
+    max = Math.ceil(max / 60) * 60;
+    var bw = plotW / DEMO_DECISIONS.length, barW = Math.floor(bw * 0.32);
+    var out = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bar chart, demo data: decisions per demo hour, blocked in green and allowed in blue">';
+    [0, max / 2, max].forEach(function(v){
+      var y = padT + plotH - (v / max) * plotH;
+      out += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 10) + '" y2="' + y + '" stroke="#e2e8ee" stroke-width="1"/>';
+      out += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#7a8592">' + v + '</text>';
+    });
+    DEMO_DECISIONS.forEach(function(d, i){
+      var x = padL + i * bw;
+      var bh = (d.blocked / max) * plotH, ah = (d.allowed / max) * plotH;
+      out += '<rect x="' + (x + 3) + '" y="' + (padT + plotH - bh) + '" width="' + barW + '" height="' + Math.max(bh, 1) + '" rx="2" fill="#0e7a4d"><title>' + d.hour + ':00 demo hour — ' + d.blocked + ' blocked, ' + d.allowed + ' allowed</title></rect>';
+      out += '<rect x="' + (x + 3 + barW + 3) + '" y="' + (padT + plotH - ah) + '" width="' + barW + '" height="' + Math.max(ah, 1) + '" rx="2" fill="#2563eb"><title>' + d.hour + ':00 demo hour — ' + d.blocked + ' blocked, ' + d.allowed + ' allowed</title></rect>';
+      out += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#7a8592">' + d.hour + '</text>';
+    });
+    out += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - 10) + '" y2="' + (padT + plotH) + '" stroke="#dfe5ea" stroke-width="1"/></svg>';
+    host.innerHTML = out;
+    $("chart-decisions-summary").textContent = "12 demo hours · " + totB + " blocked · " + totA + " allowed (demo totals). Green = blocked, blue = allowed.";
+  }
+  function renderVerdictChart(){
+    var host = $("chart-verdicts"); if (!host) return;
+    var total = 0; DEMO_VERDICTS.forEach(function(v){ total += v.value; });
+    var out = '<svg class="chart" viewBox="0 0 220 200" role="img" aria-label="Donut chart, demo data: 58 percent blocked, 17 percent monitored, 25 percent allowed safe" style="max-width:280px;margin:0 auto">';
+    out += '<circle cx="110" cy="100" r="70" fill="none" stroke="#eef2f5" stroke-width="32"/>';
+    var offset = 25;
+    DEMO_VERDICTS.forEach(function(v){
+      out += '<circle cx="110" cy="100" r="70" fill="none" stroke="' + v.color + '" stroke-width="32" pathLength="100" stroke-dasharray="' + v.value + ' ' + (100 - v.value) + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 110 100)"><title>' + v.label + ': ' + v.value + '% (demo)</title></circle>';
+      offset -= v.value;
+    });
+    out += '<text x="110" y="98" text-anchor="middle" font-size="26" font-weight="800" fill="#111827">' + total + '</text>';
+    out += '<text x="110" y="118" text-anchor="middle" font-size="11" fill="#5b6672">demo verdicts</text></svg>';
+    out += '<ul class="chart-legend">';
+    DEMO_VERDICTS.forEach(function(v){
+      out += '<li><span class="swatch" style="background:' + v.color + '"></span>' + v.label + ' — ' + v.value + '% (demo)</li>';
+    });
+    out += '</ul>';
+    host.innerHTML = out;
+    $("chart-verdicts-summary").textContent = "Verdict mix across " + total + " simulated demo decisions: " + DEMO_VERDICTS.map(function(v){ return v.value + "% " + v.label.toLowerCase(); }).join(", ") + ".";
+  }
+
+  /* v12.2 — Home live demo mirrors the dashboard feed: the first 5 live rows,
+     so the demo is visible on the Home page the moment it loads. */
+  function syncHomeFeed(){
+    var src = $("attack-feed"), dst = $("home-feed");
+    if (!src || !dst) return;
+    dst.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    var rows = src.children;
+    for (var i = 0; i < rows.length && i < 5; i++){ frag.appendChild(rows[i].cloneNode(true)); }
+    if (!frag.childNodes.length){
+      var li = el("li"); li.appendChild(el("span", null, "Live demo starting… If this stays empty, download this file and open it in your browser — Google Drive preview does not run JavaScript."));
+      frag.appendChild(li);
+    }
+    dst.appendChild(frag);
+  }
+  /* v16.0 — demo attack origins: live per-country counts from the feed (TEST-NET demo IPs only). */
+  var ORIGIN_COUNTRY = {"203.0.113.45":"Australia","198.51.100.23":"United States","192.0.2.88":"Germany","203.0.113.91":"United Kingdom","198.51.100.140":"Netherlands","192.0.2.17":"Singapore"};
+  var originCounts = {};
+  function renderOrigins(){
+    var host = $("origin-bars"); if (!host) return;
+    var entries = Object.keys(originCounts).map(function(c){ return {country: c, n: originCounts[c]}; });
+    entries.sort(function(a, b){ return b.n - a.n; });
+    var max = entries.length ? entries[0].n : 1;
+    host.innerHTML = "";
+    if (!entries.length){ host.appendChild(el("p", null, "No simulated attacks yet this session.")); return; }
+    var frag = document.createDocumentFragment();
+    entries.forEach(function(e){
+      var row = document.createElement("div"); row.className = "origin-row";
+      var name = el("span", "origin-name", e.country); row.appendChild(name);
+      var barWrap = document.createElement("div"); barWrap.className = "origin-bar-wrap";
+      var bar = document.createElement("i"); bar.className = "origin-bar"; bar.style.width = Math.max(4, Math.round(e.n / max * 100)) + "%";
+      barWrap.appendChild(bar); row.appendChild(barWrap);
+      var n = el("b", null, String(e.n)); row.appendChild(n);
+      frag.appendChild(row);
+    });
+    host.appendChild(frag);
+  }
+  /* v17.0 — session stats and a live sparkline of blocked attacks per tick. */
+  var sessionStart = Date.now(), sessionTicks = 0, sparkData = [];
+  function renderSession(){
+    var elTime = $("session-time");
+    if (elTime){
+      var secs = Math.floor((Date.now() - sessionStart) / 1000);
+      elTime.textContent = pad2(Math.floor(secs / 60)) + ":" + pad2(secs % 60);
+    }
+    var elTicks = $("session-ticks"); if (elTicks) elTicks.textContent = String(sessionTicks);
+    var elRate = $("session-rate");
+    if (elRate){
+      var mins = Math.max(1 / 60, (Date.now() - sessionStart) / 60000);
+      elRate.textContent = String(Math.round(feedCount / mins));
+    }
+    var svg = $("session-spark");
+    if (svg){
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var pts = sparkData.map(function(v, i){ return (i / Math.max(1, sparkData.length - 1) * 300).toFixed(1) + "," + (58 - v * 50); }).join(" ");
+      var pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      pl.setAttribute("points", pts);
+      pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#0e7a4d"); pl.setAttribute("stroke-width", "2");
+      svg.appendChild(pl);
+      var base = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      base.setAttribute("x1", "0"); base.setAttribute("y1", "59"); base.setAttribute("x2", "300"); base.setAttribute("y2", "59");
+      base.setAttribute("stroke", "#dfe5ea"); base.setAttribute("stroke-width", "1");
+      svg.appendChild(base);
+    }
+  }
+  function simulateAttack(forced){
+    if (paused) return;
+    var blockedBefore = blocked;
+    var a = forced || ATTACKS[Math.floor(Math.random() * ATTACKS.length)];
+    recentSev.push(a.cls); if (recentSev.length > 10) recentSev.shift(); updateThreatLevel();
+    allowed += 3 + Math.floor(Math.random() * 6); /* simulated safe traffic arriving alongside each attack, demo only */
+    var ip = DEMO_IPS[Math.floor(Math.random() * DEMO_IPS.length)];
+    var origin = ORIGIN_COUNTRY[ip] || "Unknown (demo)";
+    originCounts[origin] = (originCounts[origin] || 0) + 1;
+    renderOrigins();
+    var auto = $("autoblock").checked;
+    var action = auto ? "Blocked" : "Monitored";
+    if (auto) { blocked++; } else { allowed++; }
+    feedCount++;
+    var ul = $("attack-feed"); var li = el("li"); li.dataset.sev = a.cls;
+    li.appendChild(el("time", null, now()));
+    var body = el("div"); body.appendChild(el("span", "pill " + a.cls, a.sev.toUpperCase() + " · " + a.type));
+    body.appendChild(document.createElement("br"));
+    body.appendChild(el("span", "src", "From demo IP " + ip + " — " + action));
+    li.appendChild(body);
+    li.appendChild(el("span", "pill " + (auto ? "blocked" : "monitored"), action));
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > MAX_FEED_ROWS) ul.removeChild(ul.lastChild);
+    syncHomeFeed(); applyFeedFilter();
+    if (auto && a.cls === "high") addIncident(a.type + " from demo IP " + ip + " — blocked.");
+    sessionTicks++;
+    sparkData.push(blocked - blockedBefore);
+    if (sparkData.length > 30) sparkData.shift();
+    renderSession();
+    updateStats();
+  }
+  /* v15.0 — announce important changes to screen readers (threat level, pause state). */
+  function announce(msg){ var st = $("live-status"); if (st) st.textContent = msg; }
+  var recentSev = []; /* severity classes of last 10 simulated attacks, for the live threat level */
+  function updateThreatLevel(){
+    var high = recentSev.filter(function(c){ return c === "high"; }).length;
+    var med = recentSev.filter(function(c){ return c === "med"; }).length;
+    var level = "LOW", cls = "low";
+    if (high >= 5){ level = "CRITICAL"; cls = "critical"; }
+    else if (high >= 3){ level = "HIGH"; cls = "high"; }
+    else if (high >= 2 || med >= 5){ level = "ELEVATED"; cls = "elevated"; }
+    else if (high >= 1 || med >= 2){ level = "GUARDED"; cls = "guarded"; }
+    var t = $("threat-level");
+    if (t && (t.textContent !== "THREAT: " + level)){ t.textContent = "THREAT: " + level; t.className = "threat " + cls; announce("Threat level " + level.toLowerCase() + " (demo)."); }
+    var ht = $("home-threat");
+    if (ht){ ht.textContent = "THREAT: " + level; ht.className = "threat " + cls; }
+  }
+  function tickClock(){ var c = $("live-clock"); if (c) c.textContent = now(); var hc = $("home-clock"); if (hc) hc.textContent = now(); renderSession(); }
+  var clockTimer = null;
+  /* v19.0 — demo settings: tick speed, max feed rows, session reset. Saved locally. */
+  var TICK_MS = 1000, MAX_FEED_ROWS = 20;
+  function applySettings(){
+    var tickSel = $("setting-tick"), rowsSel = $("setting-feed-rows");
+    if (tickSel) tickSel.value = String(TICK_MS);
+    if (rowsSel) rowsSel.value = String(MAX_FEED_ROWS);
+  }
+  function loadSettings(){
+    try {
+      var t = parseInt(localStorage.getItem("xgo_ai_security_bot_tick") || "1000", 10);
+      if ([1000, 2000, 5000].indexOf(t) !== -1) TICK_MS = t;
+      var r = parseInt(localStorage.getItem("xgo_ai_security_bot_rows") || "20", 10);
+      if ([10, 20, 50].indexOf(r) !== -1) MAX_FEED_ROWS = r;
+    } catch(e){}
+    applySettings();
+  }
+  function restartFeed(){ stopFeed(); if (!paused) startFeed(); }
+  function startFeed(){ if (timer) return; timer = setInterval(simulateAttack, TICK_MS); } /* real-time ticks, simulated demo data only */
+  function startClock(){ tickClock(); if (clockTimer) return; clockTimer = setInterval(tickClock, 1000); }
+  /* v11.0 peak performance: pause all timers when the tab is hidden (saves battery/CPU),
+     resume them when it becomes visible again. Feed stays paused if the user paused it. */
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden){
+      stopFeed();
+      if (clockTimer){ clearInterval(clockTimer); clockTimer = null; }
+      if (rainTimer){ clearInterval(rainTimer); rainTimer = null; }
+    } else {
+      if (!paused) startFeed();
+      startClock();
+      if (rainOn && !rainTimer) rainTimer = setInterval(drawRain, 80);
+    }
+  });
+  function stopFeed(){ if (timer){ clearInterval(timer); timer = null; } }
+  /* v13.0 — one pause control shared by the dashboard and the Home panel. */
+  function setPaused(p){
+    paused = p;
+    var dp = $("pause-feed"); if (dp){ dp.textContent = paused ? "Resume feed" : "Pause feed"; dp.setAttribute("aria-pressed", paused ? "true" : "false"); }
+    var hp = $("home-pause-feed"); if (hp){ hp.textContent = paused ? "Resume feed" : "Pause feed"; hp.setAttribute("aria-pressed", paused ? "true" : "false"); }
+    $("bot-status").innerHTML = paused ? "Bot paused — feed paused (demo)" : '<span class="status-dot"></span> Bot active — defending (demo)';
+    var badge = $("live-badge"); if (badge){ badge.classList.toggle("paused", paused); badge.innerHTML = paused ? '<span class="dot"></span> PAUSED' : '<span class="dot"></span> LIVE'; }
+    var hb = $("home-live-badge"); if (hb){ hb.classList.toggle("paused", paused); hb.innerHTML = paused ? '<span class="dot"></span> PAUSED' : '<span class="dot"></span> LIVE DEMO'; }
+    announce(paused ? "Live feed paused." : "Live feed resumed.");
+    logDemo(paused ? "Attack feed paused." : "Attack feed resumed.");
+  }
+  $("pause-feed").addEventListener("click", function(){ setPaused(!paused); });
+  var homePauseBtn = $("home-pause-feed");
+  if (homePauseBtn) homePauseBtn.addEventListener("click", function(){ setPaused(!paused); });
+  /* v13.0 — filter the dashboard feed by severity; the Home preview always shows the latest 5. */
+  var feedFilter = "all";
+  function applyFeedFilter(){
+    var ul = $("attack-feed"); if (!ul) return;
+    var rows = ul.children;
+    for (var i = 0; i < rows.length; i++){
+      var row = rows[i];
+      row.style.display = (feedFilter === "all" || row.dataset.sev === feedFilter) ? "" : "none";
+    }
+  }
+  document.querySelectorAll("#feed-filters .filter-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      feedFilter = b.getAttribute("data-filter");
+      document.querySelectorAll("#feed-filters .filter-btn").forEach(function(x){
+        var on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyFeedFilter();
+      logDemo("Feed filter: " + (feedFilter === "all" ? "all severities" : feedFilter + " severity") + " (demo).");
+    });
+  });
+  $("clear-feed").addEventListener("click", function(){ $("attack-feed").innerHTML = ""; syncHomeFeed(); logDemo("Attack feed cleared."); });
+  /* v19.0 — settings controls */
+  var tickSel = $("setting-tick");
+  if (tickSel) tickSel.addEventListener("change", function(){
+    TICK_MS = parseInt(this.value, 10);
+    try { localStorage.setItem("xgo_ai_security_bot_tick", String(TICK_MS)); } catch(e){}
+    restartFeed();
+    $("setting-note").textContent = "Tick speed saved: every " + (TICK_MS / 1000) + " second(s).";
+    logDemo("Demo tick speed set to every " + (TICK_MS / 1000) + " second(s).");
+  });
+  var rowsSel = $("setting-feed-rows");
+  if (rowsSel) rowsSel.addEventListener("change", function(){
+    MAX_FEED_ROWS = parseInt(this.value, 10);
+    try { localStorage.setItem("xgo_ai_security_bot_rows", String(MAX_FEED_ROWS)); } catch(e){}
+    var ul = $("attack-feed");
+    while (ul && ul.children.length > MAX_FEED_ROWS) ul.removeChild(ul.lastChild);
+    syncHomeFeed();
+    $("setting-note").textContent = "Maximum feed rows saved: " + MAX_FEED_ROWS + ".";
+    logDemo("Demo max feed rows set to " + MAX_FEED_ROWS + ".");
+  });
+  var resetBtn = $("setting-reset");
+  if (resetBtn) resetBtn.addEventListener("click", function(){
+    blocked = 0; allowed = 0; feedCount = 0; incidents = [];
+    sessionTicks = 0; sparkData = []; originCounts = {};
+    var ul = $("attack-feed"); if (ul) ul.innerHTML = "";
+    var il = $("incident-log"); if (il) il.innerHTML = "";
+    recentSev = [];
+    updateThreatLevel(); renderOrigins();
+    simulateAttack(); simulateAttack(); simulateAttack(); simulateAttack(); simulateAttack();
+    allowed = 12; updateStats(); renderSession();
+    addIncident("Demo session reset — watching your demo site.");
+    $("setting-note").textContent = "Demo session reset at " + now() + ".";
+    logDemo("Demo session reset.");
+  });
+  /* v18.0 — attack simulator: inject a chosen simulated attack, or a burst of 5. */
+  function renderSimulator(){
+    var host = $("simulator-buttons"); if (!host) return;
+    ATTACKS.forEach(function(a){
+      var b = el("button", "btn ghost", a.type); b.type = "button";
+      b.addEventListener("click", function(){
+        simulateAttack(a);
+        logDemo("Simulated attack injected: " + a.type + " (demo).");
+      });
+      host.appendChild(b);
+    });
+  }
+  var burstBtn = $("simulate-burst");
+  if (burstBtn) burstBtn.addEventListener("click", function(){
+    for (var i = 0; i < 5; i++) simulateAttack();
+    logDemo("Simulated burst injected: 5 attacks (demo).");
+  });
+  $("clear-log").addEventListener("click", function(){ $("demo-log").innerHTML = ""; logDemo("Demo log cleared."); });
+  $("next-tip").addEventListener("click", function(){ tipIdx++; renderTip(); logDemo("AI suggestion shown: " + TIPS[tipIdx % TIPS.length].t); });
+  $("autoblock").addEventListener("change", function(){ logDemo("Auto-block " + (this.checked ? "turned on (demo)." : "turned off — attacks monitored only (demo).")); });
+  /* v11.0: debounce IP search — re-render at most once per 150ms while typing. */
+  var __ipSearchTimer = null;
+  $("ip-search").addEventListener("input", function(){
+    var v = this.value;
+    if (__ipSearchTimer) clearTimeout(__ipSearchTimer);
+    __ipSearchTimer = setTimeout(function(){ renderMalicious(v); }, 150);
+  });
+  $("ip-search-clear").addEventListener("click", function(){ $("ip-search").value = ""; renderMalicious(""); $("ip-detail").hidden = true; logDemo("Malicious IP search cleared."); });
+  $("ip-detail-close").addEventListener("click", function(){ $("ip-detail").hidden = true; });
+  $("export-rules").addEventListener("click", exportRules);
+  $("export-report-txt").addEventListener("click", function(){ exportReport("txt"); });
+  $("export-report-csv").addEventListener("click", function(){ exportReport("csv"); });
+  $("test-detections").addEventListener("click", testDetections);
+  $("analyze-log").addEventListener("click", function(){
+    var text = $("log-input").value;
+    if (!text.trim()){ $("log-status").textContent = "Paste some log lines first, or load the sample log."; return; }
+    analyseLog(text);
+  });
+  $("log-file-btn").addEventListener("click", function(){ $("log-file").click(); });
+  $("log-file").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    $("log-status").textContent = "Reading " + f.name + " locally…";
+    var reader = new FileReader();
+    reader.onload = function(){ analyseLog(String(reader.result || "")); };
+    reader.onerror = function(){ $("log-status").textContent = "Could not read that file in this browser."; };
+    reader.readAsText(f);
+  });
+  $("log-sample").addEventListener("click", function(){ $("log-input").value = SAMPLE_LOG; analyseLog(SAMPLE_LOG); });
+  $("log-clear").addEventListener("click", function(){
+    $("log-input").value = ""; $("log-summary").hidden = true; $("log-progress-wrap").hidden = true;
+    $("log-status").textContent = "No log analysed yet."; logDemo("Log analysis cleared.");
+  });
+  /* Demo contact form — sends nothing anywhere. */
+  var contactForm = $("contact-form");
+  if (contactForm) contactForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    $("contact-note").textContent = "Demo only — your message was not sent, stored or shared anywhere.";
+    logDemo("Demo contact form submitted (nothing sent).");
+  });
+  renderMalicious("");
+  renderWeeklySummary();
+  renderMonthlySummary();
+  var copyWeeklyBtn = $("copy-weekly");
+  if (copyWeeklyBtn) copyWeeklyBtn.addEventListener("click", copyWeeklySummary);
+  var weeklyBtn = $("export-weekly-csv");
+  if (weeklyBtn) weeklyBtn.addEventListener("click", exportWeeklyCsv);
+  renderBlocked(); renderRules(); renderChecklist(); renderTip(); updateStats(); renderOrigins(); renderSession(); renderSimulator();
+  renderHunts(); renderHuntFindings(); renderDetections(); updateDetectionCoverage(); renderDecisionsChart(); renderVerdictChart();
+  logDemo("AI Security Bot v1000.0 started — demo mode, no live network.");
+  logDemo("Auto-block is on (demo).");
+  addIncident("Bot started — watching your demo site.");
+  simulateAttack(); simulateAttack(); simulateAttack(); simulateAttack(); simulateAttack(); /* v12.2: seed 5 rows at once so the feed is never empty on load */
+  allowed = 12; updateStats();
+  startClock();
+  /* Matrix code rain — toggleable theme, OFF by default in the clean v1000.0 layout, decorative only */
+  var rain = $("matrix-rain"), rctx = rain ? rain.getContext("2d") : null, rainOn = false, rainTimer = null;
+  function sizeRain(){ if (rain){ rain.width = window.innerWidth; rain.height = window.innerHeight; } }
+  function drawRain(){
+    if (!rctx || !rainOn) return;
+    rctx.fillStyle = "rgba(0,0,0,0.12)"; rctx.fillRect(0, 0, rain.width, rain.height);
+    rctx.fillStyle = "#00ff41"; rctx.font = "15px monospace";
+    var cols = Math.floor(rain.width / 16) || 1;
+    for (var i = 0; i < cols; i++){
+      var ch = String.fromCharCode(0x30A0 + Math.floor(Math.random() * 96));
+      rctx.fillText(ch, i * 16, (rainDrops[i] = (rainDrops[i] || 0) + 16) > rain.height && Math.random() > 0.975 ? (rainDrops[i] = 0) : rainDrops[i]);
+    }
+  }
+  var rainDrops = [];
+  function setRain(on){
+    rainOn = on;
+    if (rainOn){
+      if (rain) rain.classList.add("on");
+      sizeRain(); window.addEventListener("resize", sizeRain);
+      if (rctx){ rctx.fillStyle = "#000"; rctx.fillRect(0, 0, rain.width, rain.height); }
+      if (!rainTimer) rainTimer = setInterval(drawRain, 80);
+    } else {
+      if (rainTimer) clearInterval(rainTimer); rainTimer = null;
+      if (rain) rain.classList.remove("on");
+    }
+    var label = rainOn ? "Disable code rain" : "Enable code rain";
+    var b1 = $("rain-toggle"); if (b1) b1.textContent = label;
+    var b2 = $("rain-toggle-menu"); if (b2) b2.textContent = label;
+    logDemo(rainOn ? "Matrix code rain enabled." : "Matrix code rain disabled.");
+  }
+  var rainBtn = $("rain-toggle");
+  if (rainBtn) rainBtn.addEventListener("click", function(){ setRain(!rainOn); });
+  var rainBtnMenu = $("rain-toggle-menu");
+  if (rainBtnMenu) rainBtnMenu.addEventListener("click", function(){ setRain(!rainOn); });
+
+  /* v14.0 — dark mode, saved in this browser only, follows the system setting first time. */
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+    var b = $("theme-toggle"); if (b) b.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    try { localStorage.setItem("xgo_ai_security_bot_theme", theme); } catch(e){}
+  }
+  (function initTheme(){
+    var saved = null; try { saved = localStorage.getItem("xgo_ai_security_bot_theme"); } catch(e){}
+    var theme = saved || ((window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+    applyTheme(theme);
+  })();
+  var themeBtn = $("theme-toggle");
+  if (themeBtn) themeBtn.addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(cur);
+    logDemo("Theme switched to " + cur + " mode (demo).");
+  });
+
+  /* ---------- Multi-page navigation: every link/button goes to a real page ---------- */
+  var PAGES = ["home","products","dashboard","services","technology","hunting","detection","domains","news","showroom","contact"];
+  function showPage(name, scrollToId){
+    if (PAGES.indexOf(name) === -1) name = "home";
+    document.querySelectorAll(".page").forEach(function(pg){ pg.classList.toggle("active", pg.getAttribute("data-page-name") === name); });
+    var activeH1 = document.querySelector('.page.active h1');
+    if (activeH1){ activeH1.setAttribute("tabindex", "-1"); activeH1.focus({preventScroll:true}); }
+    document.querySelectorAll(".site-nav a").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-page") === name); });
+    closeMenu();
+    if (window.location.hash !== "#/" + name){ try { history.replaceState(null, "", "#/" + name); } catch(e){} }
+    window.scrollTo(0, 0);
+    if (scrollToId){
+      setTimeout(function(){ var t = document.getElementById(scrollToId); if (t && t.scrollIntoView) t.scrollIntoView({behavior: "smooth", block: "start"}); }, 60);
+    }
+  }
+  document.addEventListener("click", function(e){
+    var link = e.target.closest ? e.target.closest("[data-page]") : null;
+    if (!link) return;
+    var name = link.getAttribute("data-page");
+    if (PAGES.indexOf(name) === -1) return;
+    e.preventDefault();
+    showPage(name, link.getAttribute("data-goto"));
+  });
+  /* v10.2 FIX — menu toggle: single open/close helpers used by the hamburger,
+     the visible Close button, the scrim, Escape, resize and every nav link.
+     Open = nav gets .open + scrim shown + body scroll locked (menu scrolls itself);
+     closed = nav is display:none, scrim hidden, body scroll restored — nothing
+     can block the page or its scrolling when the menu is closed. */
+  function closeMenu(){
+    var nav = $("site-nav"); if (nav) nav.classList.remove("open");
+    var mt = $("menu-toggle");
+    if (mt){ mt.setAttribute("aria-expanded", "false"); mt.setAttribute("aria-label", "Open menu"); mt.textContent = "\u2630"; }
+    var sc = $("menu-scrim"); if (sc) sc.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function openMenu(){
+    var nav = $("site-nav"); if (nav) nav.classList.add("open");
+    var mt = $("menu-toggle");
+    if (mt){ mt.setAttribute("aria-expanded", "true"); mt.setAttribute("aria-label", "Close menu"); mt.textContent = "\u2715"; }
+    var sc = $("menu-scrim"); if (sc) sc.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function toggleMenu(){
+    var nav = $("site-nav");
+    if (nav && nav.classList.contains("open")) closeMenu(); else openMenu();
+  }
+  var menuBtn = $("menu-toggle");
+  if (menuBtn) menuBtn.addEventListener("click", function(e){ e.stopPropagation(); toggleMenu(); });
+  var menuCloseBtn = $("menu-close");
+  if (menuCloseBtn) menuCloseBtn.addEventListener("click", function(){ closeMenu(); });
+  var menuScrim = $("menu-scrim");
+  if (menuScrim) menuScrim.addEventListener("click", function(){ closeMenu(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeMenu(); });
+  /* v200 — keyboard navigation: Left/Right arrows move between pages (outside any input). */
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    var active = document.querySelector(".page.active");
+    var cur = active ? active.getAttribute("data-page-name") : "home";
+    var idx = PAGES.indexOf(cur);
+    if (idx === -1) return;
+    var next = e.key === "ArrowRight" ? (idx + 1) % PAGES.length : (idx - 1 + PAGES.length) % PAGES.length;
+    showPage(PAGES[next]);
+  });
+  /* v20.0 — keyboard shortcut: press P (outside any input) to pause/resume the live feed. */
+  document.addEventListener("keydown", function(e){
+    if ((e.key === "p" || e.key === "P") && !e.metaKey && !e.ctrlKey && !e.altKey){
+      var tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      setPaused(!paused);
+    }
+  });
+  window.addEventListener("resize", function(){ if (window.innerWidth > 768) closeMenu(); });
+  (function initPage(){
+    var h = (window.location.hash || "").replace(/^#\/?/, "");
+    showPage(PAGES.indexOf(h) !== -1 ? h : "home");
+  })();
+  loadSettings();
+  startFeed();
+})();
+</script>
+<footer class="xgo-copyright" style="text-align:center;font-size:12px;opacity:.7;padding:12px;">© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.</footer>
+
+<script id="xgo-spec-v1000-js">
+/* Xgo new specifications v1000.0: left icon rail wiring. Every rail button
+   either opens an existing page (by clicking that page's real nav control),
+   scrolls to an existing section, or clicks an existing in-app button.
+   No network calls are made here. */
+(function () {
+  "use strict";
+  var btns = Array.prototype.slice.call(document.querySelectorAll(".xgo-rail-btn"));
+  function mark(btn) {
+    btns.forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+      if (b === btn) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      mark(btn);
+      var page = btn.getAttribute("data-rail-page");
+      var scrollId = btn.getAttribute("data-rail-scroll");
+      var clickId = btn.getAttribute("data-rail-click");
+      if (clickId) {
+        var c = document.getElementById(clickId);
+        if (c) { c.click(); return; }
+      }
+      if (page) {
+        var nav = document.querySelector(
+          '#mainNav button[data-page="' + page + '"], #nav button[data-page="' + page +
+          '"], .site-nav a[data-page="' + page + '"], a[data-page="' + page +
+          '"], button[data-page="' + page + '"]');
+        if (nav) { nav.click(); return; }
+        scrollId = scrollId || page;
+      }
+      if (scrollId) {
+        var el = document.getElementById(scrollId);
+        if (el) {
+          try {
+            if (typeof el.scrollIntoView === "function") {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          } catch (e) { /* older browsers: section is still reachable by scrolling */ }
+          return;
+        }
+      }
+      try { window.scrollTo(0, 0); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>
